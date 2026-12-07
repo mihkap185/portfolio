@@ -6,17 +6,17 @@
 
 const W = 1440;
 const H = 700;
-const SPACING = 1000; // vertical distance between ribbons (px)
-const COUNT = 8; // enough for long pages; extra ones are clipped on short pages
+const SPACING = 620; // vertical distance between ribbons (px)
+const COUNT = 12; // enough for long pages; extra ones are clipped on short pages
 
 const C254 = '#0070ff';
 const BCP = '#14508f';
 const BCP_LIGHT = '#7aa6d6';
 
 const variants = [
-  { amp: 0.17, freq: 1.2, phase: 0.0, lines: 28, spread: 0.16, from: C254, to: BCP_LIGHT, opacity: 0.32, flip: false },
-  { amp: 0.2, freq: 0.9, phase: 1.7, lines: 24, spread: 0.2, from: BCP, to: C254, opacity: 0.3, flip: true },
-  { amp: 0.14, freq: 1.5, phase: 3.1, lines: 22, spread: 0.13, from: BCP_LIGHT, to: BCP, opacity: 0.26, flip: false },
+  { amp: 0.17, freq: 1.2, phase: 0.0, lines: 36, spread: 0.18, from: C254, to: BCP_LIGHT, opacity: 0.62, flip: false },
+  { amp: 0.2, freq: 0.9, phase: 1.7, lines: 32, spread: 0.22, from: BCP_LIGHT, to: C254, opacity: 0.55, flip: true },
+  { amp: 0.14, freq: 1.5, phase: 3.1, lines: 30, spread: 0.16, from: C254, to: BCP_LIGHT, opacity: 0.5, flip: false },
 ];
 
 function ribbonPaths(v: (typeof variants)[number]) {
@@ -40,15 +40,15 @@ function ribbonPaths(v: (typeof variants)[number]) {
 
 const ribbons = Array.from({ length: COUNT }, (_, n) => {
   const v = variants[n % variants.length];
-  return { top: 80 + n * SPACING, flip: v.flip, v, paths: ribbonPaths(v), id: `rg${n}` };
+  return { top: 40 + n * SPACING, flip: v.flip, v, paths: ribbonPaths(v), id: `rg${n}` };
 });
 
 // Soft glows, alternating sides, also spread down the page
-const glows = Array.from({ length: COUNT }, (_, n) => ({
-  top: -200 + n * SPACING * 0.9,
-  side: n % 2 === 0 ? 'left' : 'right',
-  color: n % 2 === 0 ? 'rgb(0 112 255 / 0.22)' : 'rgb(20 80 143 / 0.35)',
-  size: n === 0 ? 900 : 700,
+const glows = Array.from({ length: COUNT * 2 }, (_, n) => ({
+  top: -250 + n * 420,
+  side: ['left', 'right', 'center'][n % 3],
+  color: n % 2 === 0 ? 'rgb(0 112 255 / 0.30)' : 'rgb(30 100 175 / 0.42)',
+  size: n === 0 ? 1000 : 760,
 }));
 ---
 
@@ -57,7 +57,7 @@ const glows = Array.from({ length: COUNT }, (_, n) => ({
     glows.map((g) => (
       <div
         class="absolute rounded-full"
-        style={`top:${g.top}px;${g.side === 'left' ? 'left:-15%' : 'right:-15%'};width:${g.size}px;height:${g.size}px;background:radial-gradient(circle, ${g.color}, transparent 65%);filter:blur(60px);`}
+        style={`top:${g.top}px;${g.side === 'left' ? 'left:-12%' : g.side === 'right' ? 'right:-12%' : 'left:30%'};width:${g.size}px;height:${g.size}px;background:radial-gradient(circle, ${g.color}, transparent 65%);filter:blur(60px);`}
       />
     ))
   }
@@ -79,7 +79,7 @@ const glows = Array.from({ length: COUNT }, (_, n) => ({
             <stop offset="1" stop-color={r.v.to} stop-opacity="0" />
           </linearGradient>
         </defs>
-        <g stroke={`url(#${r.id})`} stroke-width="1" opacity={r.v.opacity} vector-effect="non-scaling-stroke">
+        <g stroke={`url(#${r.id})`} stroke-width="1.3" opacity={r.v.opacity} vector-effect="non-scaling-stroke">
           {r.paths.map((p) => (
             <path d={p.d} stroke-opacity={p.o.toFixed(2)} vector-effect="non-scaling-stroke" />
           ))}
