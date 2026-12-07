@@ -13,77 +13,79 @@ const projects = (await getCollection('projects')).sort(
 ---
 
 <Layout title="Projects" description="Things I've built.">
-  <section class="pb-12 pt-16 sm:pt-24">
-    <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
-      <span class="h-px w-8 bg-gradient-to-r from-accent to-transparent"></span>Work
-    </p>
-    <h1 class="reveal mt-4 text-5xl font-extrabold tracking-tight sm:text-6xl" style="--delay:80ms">
-      <span class="text-gradient">Projects</span>
-    </h1>
-    <p class="reveal mt-5 max-w-xl text-lg text-muted" style="--delay:160ms">
-      Things I've designed and built, from games and tools to robotics and simulation.
-    </p>
+  <!-- Black heading band -->
+  <section class="bg-ink text-ink-text">
+    <div class="wrap grid items-end gap-10 pb-16 pt-28 md:grid-cols-[1fr_400px]">
+      <div>
+        <h1 class="text-[40px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">Projects</h1>
+        <p class="mt-4 max-w-md text-[17px] text-ink-muted">Things I've designed and built, from games and tools to robotics and simulation.</p>
+      </div>
+      <canvas class="obj hidden h-[154px] w-full md:block" data-obj="laptop" role="img" aria-label="An open laptop with a blue screen, drawn in small squares."></canvas>
+    </div>
   </section>
 
-  {
-    projects.length === 0 ? (
-      <div class="card reveal relative overflow-hidden px-8 py-20 text-center">
-        <div class="absolute -top-20 left-1/2 h-48 w-[480px] -translate-x-1/2 rounded-full bg-accent/15 blur-[80px]" />
-        <div class="relative">
-          <span class="icon-tile mx-auto h-14 w-14">
-            <Icon name="folder" class="h-6 w-6" />
-          </span>
-          <h2 class="mt-6 text-2xl font-semibold">Projects coming soon</h2>
-          <p class="mx-auto mt-3 max-w-md text-muted">
-            I'm working on a few things right now. In the meantime, you can see what I'm building on GitHub.
-          </p>
-          <a href={profile.links.github} target="_blank" rel="noopener" class="btn btn-ghost mt-8">
-            <Icon name="github" class="h-4 w-4" /> View my GitHub
-          </a>
-        </div>
-      </div>
-    ) : (
-      <ul class="grid gap-5 md:grid-cols-2">
-        {projects.map(({ data }, i) => (
-          <li class="card card-lift reveal flex flex-col overflow-hidden" style={`--delay:${(i % 2) * 90}ms`}>
-            {data.image ? (
-              <Image src={data.image} alt={data.title} width={800} class="aspect-video w-full border-b border-border object-cover" />
-            ) : (
-              <div class="grid aspect-video w-full place-items-center border-b border-border bg-gradient-to-br from-accent/10 via-surface to-accent-2/10">
-                <Icon name="code" class="h-10 w-10 text-accent/70" />
-              </div>
-            )}
-            <div class="flex flex-1 flex-col p-6">
-              <div class="flex items-center justify-between gap-3">
-                <h2 class="text-lg font-semibold">{data.title}</h2>
-                <span class="font-mono text-xs text-muted">{data.date.getFullYear()}</span>
-              </div>
-              <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{data.description}</p>
-              {data.tech.length > 0 && (
-                <ul class="mt-5 flex flex-wrap gap-2">
-                  {data.tech.map((t) => (
-                    <li class="rounded-full border border-border-strong bg-bg/50 px-2.5 py-0.5 font-mono text-[11px] text-muted">{t}</li>
-                  ))}
-                </ul>
-              )}
-              {(data.demo || data.github) && (
-                <div class="mt-5 flex gap-5 border-t border-border pt-4 text-sm">
-                  {data.demo && (
-                    <a href={data.demo} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
-                      Live demo <Icon name="arrowUpRight" class="h-4 w-4" />
-                    </a>
-                  )}
-                  {data.github && (
-                    <a href={data.github} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-medium text-muted hover:text-text">
-                      <Icon name="github" class="h-4 w-4" /> Code
-                    </a>
+  <section class="py-20">
+    <div class="wrap">
+      {
+        projects.length === 0 ? (
+          <div class="mx-auto max-w-[1176px] border-y border-rule py-16 text-center">
+            <p class="text-[32px] font-light tracking-[-0.02em]">Projects coming soon.</p>
+            <p class="lede mx-auto mt-3 max-w-md !text-[17px]">
+              I'm working on a few things right now. In the meantime, you can see what I'm building on GitHub.
+            </p>
+            <a href={profile.links.github} target="_blank" rel="noopener" class="pill pill-outline mt-8">
+              <Icon name="github" class="h-4 w-4" /> View my GitHub
+            </a>
+          </div>
+        ) : (
+          <ul class="mx-auto grid max-w-[1176px] gap-4 md:grid-cols-3">
+            {projects.map(({ data }) => (
+              <li class="tile flex flex-col">
+                {data.image ? (
+                  <Image src={data.image} alt={data.title} width={800} class="aspect-[4/3] w-full object-cover grayscale-[.2]" />
+                ) : (
+                  <canvas class="obj h-[220px] w-full" data-obj="laptop" role="img" aria-label="An open laptop drawn in small squares." />
+                )}
+                <div class="flex flex-1 flex-col p-5">
+                  <div class="flex items-baseline justify-between gap-3">
+                    <h2 class="text-[21px]">{data.title}</h2>
+                    <span class="mono text-ink-muted">{data.date.getFullYear()}</span>
+                  </div>
+                  <p class="mt-2 flex-1 text-[15px] leading-snug text-ink-muted">{data.description}</p>
+                  {data.tech.length > 0 && <p class="mono mt-4 text-ink-muted">{data.tech.join(' · ')}</p>}
+                  {(data.demo || data.github) && (
+                    <div class="mt-5 flex gap-5 border-t border-[#22262e] pt-4 text-[14px]">
+                      {data.demo && (
+                        <a href={data.demo} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-accent hover:underline">
+                          Live demo <Icon name="arrowUpRight" class="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                      {data.github && (
+                        <a href={data.github} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-ink-muted hover:text-white">
+                          <Icon name="github" class="h-3.5 w-3.5" /> Code
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
 </Layout>
+
+<script>
+  import { printObject } from '../scripts/objects.js';
+  const draw = () =>
+    document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => {
+      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 });
+    });
+  draw();
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; draw(); }
+  });
+</script>

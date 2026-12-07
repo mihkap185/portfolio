@@ -3,99 +3,95 @@ import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import { profile, WEB3FORMS_KEY } from '../data/profile';
 
-const inputClass =
-  'mt-2 w-full rounded-xl border border-border-strong bg-bg/70 px-4 py-3 text-sm text-text placeholder:text-muted/50 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15';
+const field =
+  'mt-2 block w-full border border-rule bg-transparent px-4 py-3 text-[15px] text-page-text placeholder:text-page-muted/70 outline-none transition focus:border-accent';
 ---
 
 <Layout title="Contact" description={`Get in touch with ${profile.name}.`}>
-  <section class="grid gap-12 pb-8 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
-    <!-- Left: intro -->
-    <div>
-      <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
-        <span class="h-px w-8 bg-gradient-to-r from-accent to-transparent"></span>Contact
-      </p>
-      <h1 class="reveal mt-4 text-5xl font-extrabold tracking-tight sm:text-6xl" style="--delay:80ms">
-        <span class="text-gradient">Get in touch</span>
-      </h1>
-      <p class="reveal mt-5 max-w-md text-lg text-muted" style="--delay:160ms">
-        Have a question, an opportunity, or just want to say hi? Send me a message and I'll get back to you.
-      </p>
-
-      <ul class="mt-10 space-y-3">
-        <li class="card reveal flex items-center gap-4 p-4" style="--delay:200ms">
-          <span class="icon-tile h-10 w-10 shrink-0"><Icon name="clock" class="h-[18px] w-[18px]" /></span>
-          <div>
-            <p class="text-sm font-medium">Quick replies</p>
-            <p class="text-sm text-muted">I usually respond within a few days.</p>
-          </div>
-        </li>
-        <li class="reveal" style="--delay:260ms">
-          <a href={profile.links.github} target="_blank" rel="noopener" class="card card-lift flex items-center gap-4 p-4">
-            <span class="icon-tile h-10 w-10 shrink-0"><Icon name="github" class="h-[18px] w-[18px]" /></span>
-            <div class="flex-1">
-              <p class="text-sm font-medium">GitHub</p>
-              <p class="text-sm text-muted">github.com/mihkap185</p>
-            </div>
-            <Icon name="arrowUpRight" class="h-4 w-4 text-muted" />
-          </a>
-        </li>
-        <li class="reveal" style="--delay:320ms">
-          <a href={profile.links.lichess} target="_blank" rel="noopener" class="card card-lift flex items-center gap-4 p-4">
-            <span class="icon-tile h-10 w-10 shrink-0"><Icon name="logo:lichess" class="h-[18px] w-[18px]" /></span>
-            <div class="flex-1">
-              <p class="text-sm font-medium">Lichess</p>
-              <p class="text-sm text-muted">lichess.org/@/Mihkap</p>
-            </div>
-            <Icon name="arrowUpRight" class="h-4 w-4 text-muted" />
-          </a>
-        </li>
-      </ul>
+  <!-- Black heading band -->
+  <section class="bg-ink text-ink-text">
+    <div class="wrap grid items-end gap-10 pb-16 pt-28 md:grid-cols-[1fr_400px]">
+      <div>
+        <h1 class="text-[40px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">Get in touch</h1>
+        <p class="mt-4 max-w-md text-[17px] text-ink-muted">
+          Have a question, an opportunity, or just want to say hi? Send me a message and I'll get back to you.
+        </p>
+      </div>
+      <canvas class="obj hidden h-[154px] w-full md:block" data-obj="knight" role="img" aria-label="A chess knight drawn in small squares."></canvas>
     </div>
+  </section>
 
-    <!-- Right: form -->
-    <div class="reveal relative" style="--delay:150ms">
-      <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/15 via-transparent to-accent-2/10 blur-2xl"></div>
-      <form id="contact-form" class="card relative space-y-5 p-7 sm:p-9">
+  <section class="py-20">
+    <div class="wrap mx-auto grid max-w-[1176px] gap-14 md:grid-cols-[1fr_1.4fr]">
+      <!-- Elsewhere -->
+      <div>
+        <p class="text-[13px] text-page-muted">Elsewhere</p>
+        <ul class="mt-4 border-t border-rule">
+          <li>
+            <a href={profile.links.github} target="_blank" rel="noopener" class="flex items-center justify-between border-b border-rule py-5 hover:text-accent">
+              <span class="flex items-center gap-3 text-[17px]"><Icon name="github" class="h-4 w-4" /> GitHub</span>
+              <span class="mono text-page-muted">github.com/mihkap185</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.links.lichess} target="_blank" rel="noopener" class="flex items-center justify-between border-b border-rule py-5 hover:text-accent">
+              <span class="flex items-center gap-3 text-[17px]"><span class="logo-mask block h-4 w-4" style="--logo:url(/logos/lichess.svg)"></span> Lichess</span>
+              <span class="mono text-page-muted">lichess.org/@/Mihkap</span>
+            </a>
+          </li>
+        </ul>
+        <p class="mt-6 text-[14px] text-page-muted">I usually respond within a few days.</p>
+      </div>
+
+      <!-- Form -->
+      <form id="contact-form" class="space-y-6">
         <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
         <input type="hidden" name="subject" value="New message from your portfolio" />
         <input type="hidden" name="from_name" value="Portfolio contact form" />
         <!-- Honeypot spam trap: hidden from people, bots fill it in -->
         <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
 
-        <div>
-          <h2 class="text-xl font-semibold">Send a message</h2>
-          <p class="mt-1 text-sm text-muted">All fields are required.</p>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-          <label class="block text-sm font-medium">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <label class="block text-[13px] text-page-muted">
             Name
-            <input name="name" required maxlength="100" placeholder="Your name" class={inputClass} />
+            <input name="name" required maxlength="100" placeholder="Your name" class={field} />
           </label>
-          <label class="block text-sm font-medium">
+          <label class="block text-[13px] text-page-muted">
             Email
-            <input name="email" type="email" required maxlength="200" placeholder="you@example.com" class={inputClass} />
+            <input name="email" type="email" required maxlength="200" placeholder="you@example.com" class={field} />
           </label>
         </div>
-        <label class="block text-sm font-medium">
+        <label class="block text-[13px] text-page-muted">
           Message
-          <textarea name="message" required rows="7" maxlength="5000" placeholder="What's on your mind?" class={`${inputClass} resize-y`}
-          ></textarea>
+          <textarea name="message" required rows="7" maxlength="5000" placeholder="What's on your mind?" class={`${field} resize-y`}></textarea>
         </label>
 
-        <button type="submit" class="btn btn-primary w-full justify-center py-3 disabled:cursor-not-allowed disabled:opacity-60">
-          <Icon name="send" class="h-4 w-4" /> <span id="btn-label">Send message</span>
-        </button>
-        <p id="form-status" class="hidden rounded-xl border px-4 py-3 text-sm" role="status"></p>
-        <p class="flex items-center justify-center gap-1.5 text-xs text-muted">
-          <Icon name="shield" class="h-3.5 w-3.5" /> Your info is only used to reply to you.
-        </p>
+        <div class="flex flex-wrap items-center gap-5">
+          <button type="submit" class="pill pill-accent disabled:cursor-not-allowed disabled:opacity-60">
+            <span id="btn-label">Send message</span>
+          </button>
+          <p class="text-[13px] text-page-muted">All fields are required. Your info is only used to reply to you.</p>
+        </div>
+        <p id="form-status" class="hidden text-[15px]" role="status"></p>
       </form>
     </div>
   </section>
 </Layout>
 
+<style is:global>
+  .logo-mask {
+    background-color: currentColor;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+</style>
+
 <script>
+  import { printObject } from '../scripts/objects.js';
+  document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => {
+    if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 });
+  });
+
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const status = document.getElementById('form-status') as HTMLParagraphElement;
   const button = form.querySelector('button') as HTMLButtonElement;
@@ -103,9 +99,7 @@ const inputClass =
 
   function show(message: string, ok: boolean) {
     status.textContent = message;
-    status.className = `rounded-xl border px-4 py-3 text-sm ${
-      ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300'
-    }`;
+    status.className = `border-l-2 pl-4 text-[15px] ${ok ? 'border-emerald-500 text-emerald-500' : 'border-red-500 text-red-500'}`;
   }
 
   form.addEventListener('submit', async (event) => {

@@ -2,189 +2,186 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import { profile, highlights, timeline, skills, interests } from '../data/profile';
+import { profile, timeline, skills, interests } from '../data/profile';
 import photo from '../assets/mihir.jpeg';
+
+const logoFor: Record<string, string> = {
+  Java: '/logos/java.svg',
+  Python: '/logos/python.svg',
+  WPILib: '/logos/wpilib.svg',
+  Git: '/logos/git.svg',
+  CARLA: '/logos/carla.png',
+};
+const chess = interests.find((i) => i.name === 'Chess')!;
+const coding = interests.find((i) => i.name === 'Coding')!;
 ---
 
 <Layout>
-  <!-- ============ Hero ============ -->
-  <section class="grid items-center gap-14 pb-14 pt-12 sm:pt-16 lg:grid-cols-[1.25fr_1fr] lg:pb-20">
-    <div>
-      <div class="reveal inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-surface/70 px-3.5 py-1.5 text-xs text-muted backdrop-blur">
-        <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>
-        Online
-      </div>
+  <!-- ================= First screen: the picture ================= -->
+  <section class="relative overflow-hidden bg-ink text-ink-text">
+    <canvas
+      id="hero"
+      role="img"
+      aria-label="A chessboard at night. Two rows of pawns and rooks run into the dark, and a single white knight stands on the one lit square."
+      class="block h-[640px] w-full bg-ink md:h-[810px]"
+    ></canvas>
 
-      <h1 class="reveal mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style="--delay:80ms">
-        <span class="text-gradient">{profile.name}</span>
-      </h1>
+    <div class="pointer-events-none absolute inset-0">
+      <div class="wrap relative h-full">
+        <!-- Headline, low on the left -->
+        <div class="pointer-events-auto absolute bottom-16 left-5 right-5 md:bottom-[100px] md:left-20 md:right-auto md:w-[720px]">
+          <h1 class="text-[36px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">
+            <span class="md:whitespace-nowrap">{profile.name}</span><br /><span class="text-ink-muted md:whitespace-nowrap">Robot software at FRC Team 254.</span>
+          </h1>
+          <div class="mt-8 flex items-center gap-6">
+            <a href="/projects" class="pill pill-light">View projects</a>
+            <a href="#about" class="hidden items-center gap-3 text-[14px] text-ink-muted hover:text-ink-text sm:flex">
+              <span class="h-6 w-px bg-ink-muted/60"></span>Scroll to discover
+            </a>
+          </div>
+        </div>
 
-      <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl" style="--delay:160ms">
-        {profile.tagline}
-      </p>
-
-      <div class="reveal mt-9 flex flex-wrap items-center gap-3" style="--delay:240ms">
-        <a href="/projects" class="btn btn-primary">
-          View projects <Icon name="arrowRight" class="arrow h-4 w-4" />
-        </a>
-        <a href="/contact" class="btn btn-ghost">
-          <Icon name="send" class="h-4 w-4" /> Contact me
-        </a>
-        <div class="ml-1 flex items-center gap-2">
-          <a href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub"
-            class="grid h-11 w-11 place-items-center rounded-xl border border-border-strong bg-surface/70 text-muted transition hover:border-accent/50 hover:text-text">
-            <Icon name="github" class="h-[18px] w-[18px]" />
+        <!-- Two tiles, bottom right -->
+        <div class="pointer-events-auto absolute bottom-[100px] right-20 hidden w-[400px] flex-col gap-4 lg:flex">
+          <a href="#experience" class="tile group relative flex h-[154px]">
+            <canvas class="obj h-[154px] w-[190px] shrink-0" data-obj="robot" role="img" aria-label="An FRC swerve-drive robot with blue bumpers, drawn in small squares."></canvas>
+            <div class="flex flex-col justify-end p-5 pl-2">
+              <p class="label">FRC Team 254</p>
+              <p class="mt-1.5 text-[15px] leading-snug">Robot code in Java, with WPILib.</p>
+            </div>
+            <span class="circle-arrow absolute right-4 top-4"><Icon name="arrowUpRight" class="h-3.5 w-3.5" /></span>
           </a>
-          <a href={profile.links.lichess} target="_blank" rel="noopener" aria-label="Lichess"
-            class="grid h-11 w-11 place-items-center rounded-xl border border-border-strong bg-surface/70 text-muted transition hover:border-accent/50 hover:text-text">
-            <Icon name="logo:lichess" class="h-[18px] w-[18px]" />
+          <a href="#skills" class="tile group relative flex h-[154px]">
+            <canvas class="obj h-[154px] w-[190px] shrink-0" data-obj="car" role="img" aria-label="A self-driving test car with a blue lidar sensor on the roof, drawn in small squares."></canvas>
+            <div class="flex flex-col justify-end p-5 pl-2">
+              <p class="label">Simulation</p>
+              <p class="mt-1.5 text-[15px] leading-snug">Autonomous driving with CARLA, in Python.</p>
+            </div>
+            <span class="circle-arrow absolute right-4 top-4"><Icon name="arrowUpRight" class="h-3.5 w-3.5" /></span>
           </a>
         </div>
       </div>
     </div>
+  </section>
 
-    <!-- Photo -->
-    <div class="reveal relative mx-auto w-full max-w-[340px]" style="--delay:200ms">
-      <div class="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/30 via-accent-2/20 to-transparent blur-2xl"></div>
-      <div class="float relative rounded-[1.75rem] bg-gradient-to-br from-accent via-border-strong to-accent-2 p-px">
-        <div class="relative overflow-hidden rounded-[1.7rem] bg-surface">
+  <!-- ================= About ================= -->
+  <section id="about" class="scroll-mt-16 py-28">
+    <div class="wrap">
+      <h2 class="h-section">Robots, simulators and chess.</h2>
+      <p class="lede mx-auto mt-5 max-w-[640px]">{profile.about[0]}</p>
+
+      <div class="mx-auto mt-16 grid max-w-[1175px] gap-4 md:grid-cols-3">
+        <figure class="relative h-[286px] overflow-hidden bg-tile">
           <Image
             src={photo}
             alt={`Photo of ${profile.name}`}
-            loading="eager"
-            class="aspect-[4/5] w-full object-cover object-top"
+            class="h-full w-full object-cover object-[50%_25%] grayscale contrast-110 brightness-[.8]"
           />
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/70 to-transparent"></div>
-          <div class="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-white/10 bg-bg/70 py-2 pl-2 pr-3.5 backdrop-blur-md">
-            <span class="icon-tile h-8 w-8"><Icon name="logo:254.png" class="h-4 w-5" /></span>
-            <div class="leading-tight">
-              <p class="text-[10px] uppercase tracking-wider text-muted">Software</p>
-              <p class="text-[13px] font-semibold">FRC Team 254</p>
-            </div>
+          <figcaption class="absolute bottom-5 left-5 text-[17px] text-white">{profile.name}</figcaption>
+        </figure>
+        <a href={chess.link.href} target="_blank" rel="noopener" class="tile group relative block h-[286px]">
+          <canvas class="obj absolute inset-0 h-[286px] w-full" data-obj="knight" role="img" aria-label="A chess knight drawn in small squares."></canvas>
+          <div class="absolute bottom-5 left-5 right-5">
+            <p class="text-[17px]">{chess.name}</p>
+            <p class="mt-1 text-[14px] text-ink-muted">{chess.description}</p>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Highlights ============ -->
-  <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    {
-      highlights.map((h, i) => (
-        <div class="card reveal flex items-center gap-4 p-5" style={`--delay:${i * 70}ms`}>
-          <span class="icon-tile h-11 w-11 shrink-0"><Icon name={h.icon} class="h-5 w-5" /></span>
-          <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-wider text-muted">{h.label}</p>
-            <p class="font-semibold leading-snug">{h.value}</p>
-          </div>
-        </div>
-      ))
-    }
-  </section>
-
-  <!-- ============ About ============ -->
-  <section id="about" class="pt-20">
-    <SectionHeading index="01" label="About" title="A bit about me" />
-    <div class="card reveal grid gap-8 p-8 sm:p-10 md:grid-cols-[1fr_auto]">
-      <div class="space-y-4 text-lg leading-relaxed text-text/85">
-        {profile.about.map((p) => <p>{p}</p>)}
-      </div>
-      <div class="flex flex-row gap-3 md:flex-col">
-        <a href={profile.links.github} target="_blank" rel="noopener" class="btn btn-ghost justify-center">
-          <Icon name="github" class="h-4 w-4" /> GitHub
+          <span class="circle-arrow absolute right-4 top-4"><Icon name="arrowUpRight" class="h-3.5 w-3.5" /></span>
         </a>
-        <a href={profile.links.lichess} target="_blank" rel="noopener" class="btn btn-ghost justify-center">
-          <Icon name="logo:lichess" class="h-4 w-4" /> Lichess
+        <a href={coding.link.href} target="_blank" rel="noopener" class="tile group relative block h-[286px]">
+          <canvas class="obj absolute inset-0 h-[286px] w-full" data-obj="laptop" role="img" aria-label="An open laptop with a blue screen, drawn in small squares."></canvas>
+          <div class="absolute bottom-5 left-5 right-5">
+            <p class="text-[17px]">{coding.name}</p>
+            <p class="mt-1 text-[14px] text-ink-muted">{coding.description}</p>
+          </div>
+          <span class="circle-arrow absolute right-4 top-4"><Icon name="arrowUpRight" class="h-3.5 w-3.5" /></span>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- ============ Experience ============ -->
-  <section id="experience" class="pt-20">
-    <SectionHeading index="02" label="Experience" title="Experience & education" />
-    <ol class="relative ml-5 border-l-0 before:absolute before:inset-y-0 before:-left-px before:w-px before:bg-gradient-to-b before:from-accent before:to-accent-2">
-      {
-        timeline.map((item, i) => (
-          <li class="reveal relative pb-8 pl-10 last:pb-0" style={`--delay:${i * 90}ms`}>
-            <span class="absolute -left-5 top-1 rounded-xl bg-bg">
-              <span class="icon-tile h-10 w-10">
-                <Icon name={item.icon} class="h-[18px] w-[18px]" />
-              </span>
-            </span>
-            <div class="card p-6">
-              <h3 class="text-lg font-semibold">{item.title}</h3>
-              <p class:list={['mt-0.5', item.org.includes('Bellarmine') ? 'text-bcp-light' : 'text-accent']}>{item.org}</p>
-              <p class="mt-3 text-sm text-muted">{item.description}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <!-- ============ Skills ============ -->
-  <section id="skills" class="pt-20">
-    <SectionHeading index="03" label="Skills" title="What I work with" subtitle="Languages, frameworks and tools I use for robotics, simulation and side projects." />
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-      {
-        skills.map((s, i) => (
-          <li class:list={['card card-lift reveal p-6', i < 3 ? 'lg:col-span-2' : 'lg:col-span-3', i === skills.length - 1 && skills.length % 2 === 1 && 'sm:col-span-2']} style={`--delay:${(i % 3) * 70}ms`}>
-            <div class="flex items-start justify-between">
-              <span class="icon-tile h-12 w-12"><Icon name={s.icon} class="h-[22px] w-[22px]" /></span>
-              <span class="rounded-full border border-border-strong px-2.5 py-0.5 font-mono text-[11px] text-muted">{s.category}</span>
-            </div>
-            <h3 class="mt-5 text-lg font-semibold">{s.name}</h3>
-            <p class="mt-1 text-sm text-muted">{s.note}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- ============ Interests ============ -->
-  <section id="interests" class="pt-20">
-    <SectionHeading index="04" label="Interests" title="Outside of robotics" />
-    <ul class="grid gap-4 md:grid-cols-2">
-      {
-        interests.map((item, i) => (
-          <li class="card card-lift reveal flex flex-col p-7" style={`--delay:${i * 90}ms`}>
-            <span class="icon-tile h-12 w-12"><Icon name={item.icon} class="h-[22px] w-[22px]" /></span>
-            <h3 class="mt-5 text-xl font-semibold">{item.name}</h3>
-            <p class="mt-2 flex-1 text-muted">{item.description}</p>
-            <a href={item.link.href} target="_blank" rel="noopener"
-              class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-              {item.link.label} <Icon name="arrowUpRight" class="h-4 w-4" />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- ============ CTA ============ -->
-  <section class="pt-20">
-    <div class="cta reveal relative overflow-hidden rounded-2xl border border-border-strong">
-      <div class="relative flex flex-col items-start gap-8 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
-        <div class="max-w-xl">
-          <p class="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
-            <span class="h-px w-8 bg-gradient-to-r from-accent to-transparent"></span>Contact
-          </p>
-          <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Let's connect</h2>
-          <p class="mt-3 text-muted">
-            Have a question, an opportunity, or just want to talk code or chess? Send me a message.
-          </p>
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-3">
-          <a href="/contact" class="btn btn-primary">
-            Get in touch <Icon name="arrowRight" class="arrow h-4 w-4" />
-          </a>
-          <a href={profile.links.github} target="_blank" rel="noopener" class="btn btn-ghost">
-            <Icon name="github" class="h-4 w-4" /> GitHub
-          </a>
-        </div>
+  <!-- ================= Black band: statement + mark ================= -->
+  <section class="px-5 md:px-0">
+    <div class="mx-auto grid max-w-[1176px] overflow-hidden bg-ink text-ink-text md:grid-cols-[1fr_440px]">
+      <div class="flex flex-col justify-center p-10 md:p-16">
+        {profile.about.slice(1).map((p) => <p class="font-serif text-[24px] italic leading-[1.3] md:text-[29px] [&+p]:mt-5">{p}</p>)}
       </div>
+      <canvas id="mark" class="block h-[300px] w-full md:h-[420px]" role="img" aria-label="The letters MK drawn large in small squares, the M in blue."></canvas>
+    </div>
+  </section>
+
+  <!-- ================= Experience ================= -->
+  <section id="experience" class="scroll-mt-16 py-28">
+    <div class="wrap">
+      <h2 class="h-section">Experience and education.</h2>
+      <ol class="mx-auto mt-14 max-w-[1175px] border-t border-rule">
+        {
+          timeline.map((item) => (
+            <li class="grid grid-cols-[48px_1fr] items-center gap-x-5 gap-y-1 border-b border-rule py-7 md:grid-cols-[48px_1fr_1fr]">
+              {item.icon.startsWith('img:') ? (
+                <img src={`/logos/${item.icon.slice(4)}`} alt="" class="h-10 w-10 object-contain grayscale" />
+              ) : (
+                <span class="logo-mask block h-10 w-12 text-accent" style={`--logo:url(/logos/${item.icon.slice(5)})`} />
+              )}
+              <div>
+                <p class="text-[21px]">{item.title}</p>
+                <p class:list={['text-[15px]', item.org.includes('Bellarmine') ? 'text-bcp' : 'text-accent']}>{item.org}</p>
+              </div>
+              <p class="col-start-2 text-[15px] text-page-muted md:col-start-auto md:text-right">{item.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= Skills: logos printed in squares ================= -->
+  <section id="skills" class="scroll-mt-16 pb-28">
+    <div class="wrap">
+      <h2 class="h-section">What I work with.</h2>
+      <p class="lede mx-auto mt-5 max-w-[640px]">Languages, frameworks and tools I use for robotics, simulation and side projects.</p>
+      <ul class="mx-auto mt-16 grid max-w-[1176px] gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {
+          skills.map((s) => (
+            <li class="tile flex flex-col p-6">
+              <canvas class="logo-print h-[110px] w-full" data-src={logoFor[s.name]} role="img" aria-label={`${s.name} logo drawn in small squares.`} />
+              <p class="mt-6 text-[32px] font-light leading-none tracking-[-0.02em]">{s.name}</p>
+              <p class="mt-3 text-[14px] leading-snug text-ink-muted">{s.note}</p>
+              <p class="mono mt-4 text-ink-muted">{s.category}</p>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </Layout>
+
+<style is:global>
+  .logo-mask {
+    background-color: currentColor;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+</style>
+
+<script>
+  import { startHero } from '../scripts/hero.js';
+  import { printObject, printMark, printLogo } from '../scripts/objects.js';
+
+  const hero = document.getElementById('hero') as HTMLCanvasElement;
+  if (!startHero(hero)) hero.style.background = '#000';
+
+  function drawAll() {
+    document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 }));
+    printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
+    document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
+  }
+  // wait for the fonts so the MK mark uses Inter Tight
+  document.fonts.ready.then(drawAll);
+  let lastW = window.innerWidth, timer = 0;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    clearTimeout(timer);
+    timer = window.setTimeout(drawAll, 200);
+  });
+</script>
