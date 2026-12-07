@@ -1,6 +1,6 @@
 # Mihir Kapoor – Portfolio
 
-Personal resume/portfolio site. Astro + Tailwind v4, static, deployed on Vercel from `github.com/mihkap185/portfolio` (every push to `main` redeploys).
+Personal resume/portfolio site. Astro + Tailwind v4, static. Live at https://mihirkapoor.pages.dev (Cloudflare Pages, Git-connected to `github.com/mihkap185/portfolio`; every push to `main` redeploys; build `npm run build`, output `dist`, env `NODE_VERSION=24`). Older Vercel deploy at mihirkapoor.vercel.app may still exist.
 
 ## Rules
 - This repo is personal and has NOTHING to do with Team 254. Never add Team 254 remotes or code. The only 254 branding allowed is the white swoosh logo (`public/logos/254.png`) as an affiliation icon, which the user asked for.
