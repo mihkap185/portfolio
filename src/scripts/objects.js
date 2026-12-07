@@ -174,7 +174,7 @@ export function printLogo(canvas, src, { cell = 4, height, colour = '#e6e9ee' } 
 }
 
 // A chessboard edge: two rows of board squares that fade out toward both sides, printed as squares.
-export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c' } = {}) {
+export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c', dir = 'down' } = {}) {
   const H = canvas.clientHeight;
   const { g, W } = fit(canvas, H);
   g.clearRect(0, 0, W, H);
@@ -182,7 +182,7 @@ export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c' }
   const a = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const dark = (Math.floor(x / square) + Math.floor(y / square)) % 2 === 0;
-    const u = x / (w - 1), fade = Math.sin(Math.PI * u) ** 1.5, down = 1 - y / h;
+    const u = x / (w - 1), fade = Math.sin(Math.PI * u) ** 1.5, down = dir === 'up' ? (y + 1) / h : 1 - y / h;
     a[y * w + x] = dark ? 1 - 0.85 * fade * down : 1;
   }
   matrix(g, a, w, h, cell, ink);

@@ -1,0 +1,7 @@
+---
+// A strip of chessboard squares that fades toward the sides, printed in small squares.
+// dir="down" fades downward (put it under something), dir="up" fades upward (put it above something).
+interface Props { dir?: 'down' | 'up'; class?: string }
+const { dir = 'down', class: cls = '' } = Astro.props;
+---
+<canvas class:list={['board-edge block h-[72px] w-full', cls]} data-dir={dir} aria-hidden="true"></canvas>

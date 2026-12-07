@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import BoardEdge from '../components/BoardEdge.astro';
 import { profile } from '../data/profile';
 
 const projects = (await getCollection('projects')).sort(
@@ -23,8 +24,9 @@ const projects = (await getCollection('projects')).sort(
       <canvas class="obj hidden h-[154px] w-full md:block" data-obj="laptop" role="img" aria-label="An open laptop with a blue screen, drawn in small squares."></canvas>
     </div>
   </section>
+  <BoardEdge />
 
-  <section class="py-20">
+  <section class="py-14">
     <div class="wrap">
       {
         projects.length === 0 ? (

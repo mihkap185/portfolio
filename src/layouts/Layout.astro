@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import BoardEdge from '../components/BoardEdge.astro';
 import { Image } from 'astro:assets';
 import photo from '../assets/mihir.jpeg';
 import { profile } from '../data/profile';
@@ -79,6 +80,7 @@ const nav = [
       <slot />
     </main>
 
+    <BoardEdge dir="up" />
     <!-- Footer: always black -->
     <footer class="bg-ink text-ink-text">
       <div class="wrap grid gap-10 py-20 md:grid-cols-[1fr_auto] md:items-end">
@@ -103,5 +105,17 @@ const nav = [
       </div>
     </footer>
 
+    <script>
+      import { printBoardEdge } from '../scripts/objects.js';
+      const drawEdges = () =>
+        document.querySelectorAll<HTMLCanvasElement>('canvas.board-edge').forEach((c) =>
+          printBoardEdge(c, { cell: 6, square: 6, dir: (c.dataset.dir as 'up' | 'down') || 'down' }),
+        );
+      drawEdges();
+      let edgeW = window.innerWidth;
+      window.addEventListener('resize', () => {
+        if (window.innerWidth !== edgeW) { edgeW = window.innerWidth; drawEdges(); }
+      });
+    </script>
   </body>
 </html>

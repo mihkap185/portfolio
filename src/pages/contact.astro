@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import BoardEdge from '../components/BoardEdge.astro';
 import { profile, WEB3FORMS_KEY } from '../data/profile';
 
 const field =
@@ -10,18 +11,19 @@ const field =
 <Layout title="Contact" description={`Get in touch with ${profile.name}.`}>
   <!-- Black heading band -->
   <section class="bg-ink text-ink-text">
-    <div class="wrap grid items-end gap-10 pb-16 pt-28 md:grid-cols-[1fr_400px]">
+    <div class="wrap grid items-end gap-10 pb-10 pt-16 md:grid-cols-[1fr_400px]">
       <div>
         <h1 class="text-[40px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">Get in touch</h1>
         <p class="mt-4 max-w-md text-[17px] text-ink-muted">
           Have a question, an opportunity, or just want to say hi? Send me a message and I'll get back to you.
         </p>
       </div>
-      <canvas class="obj hidden h-[154px] w-full md:block" data-obj="knight" role="img" aria-label="A chess knight drawn in small squares."></canvas>
+      <canvas class="obj hidden h-[260px] w-full md:block" data-obj="king" role="img" aria-label="A chess king drawn in small squares."></canvas>
     </div>
   </section>
+  <BoardEdge />
 
-  <section class="py-20">
+  <section class="py-14">
     <div class="wrap mx-auto grid max-w-[1176px] gap-14 md:grid-cols-[1fr_1.4fr]">
       <!-- Elsewhere -->
       <div>
@@ -89,7 +91,7 @@ const field =
 <script>
   import { printObject } from '../scripts/objects.js';
   document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => {
-    if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 });
+    if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 4, accent: '#e6e9ee' });
   });
 
   const form = document.getElementById('contact-form') as HTMLFormElement;
