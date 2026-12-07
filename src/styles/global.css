@@ -117,6 +117,16 @@ body {
 .btn:hover .arrow { transform: translateX(3px); }
 }
 
+/* ---------- Real logos (one-color, via mask) ---------- */
+.logo-mask {
+  background-color: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.icon-tile .logo-mask { color: var(--color-text); width: 62%; height: 62%; }
+.icon-tile .logo-mask[style*="254.png"] { width: 82%; height: 82%; }
+.icon-tile > img { width: 80%; height: 80%; }
+
 /* ---------- CTA band ---------- */
 .cta {
   background:
