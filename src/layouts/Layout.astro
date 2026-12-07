@@ -138,11 +138,27 @@ const nav = [
     </script>
     <script>
       import { printBoardEdge } from '../scripts/objects.js';
-      const drawEdges = () =>
-        document.querySelectorAll<HTMLCanvasElement>('canvas.board-edge').forEach((c) =>
-          printBoardEdge(c, { cell: 6, square: 6, dir: (c.dataset.dir as 'up' | 'down') || 'down' }),
-        );
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const edges = [...document.querySelectorAll<HTMLCanvasElement>('canvas.board-edge')];
+      const onScreen = new Set<Element>();
+      const drawEdges = (time = 0) =>
+        edges.forEach((c, i) => {
+          if (time && !onScreen.has(c)) return;
+          // a faint highlight drifts across the squares, one pass every ~14 s
+          const t = still ? null : (((time / 14000) + i * 0.37) % 1.4) - 0.2;
+          printBoardEdge(c, { cell: 6, square: 6, dir: (c.dataset.dir as 'up' | 'down') || 'down', t });
+        });
       drawEdges();
+      if (!still) {
+        const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))));
+        edges.forEach((c) => io.observe(c));
+        let last = 0;
+        const tick = (now: number) => {
+          if (now - last > 125 && !document.hidden) { last = now; drawEdges(now); }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
       let edgeW = window.innerWidth;
       window.addEventListener('resize', () => {
         if (window.innerWidth !== edgeW) { edgeW = window.innerWidth; drawEdges(); }

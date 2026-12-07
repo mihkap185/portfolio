@@ -227,12 +227,32 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   const hero = document.getElementById('hero') as HTMLCanvasElement;
   if (!startHero(hero)) hero.style.background = '#000';
 
+  // Background chess pieces turn a few degrees back and forth, very slowly.
+  const pieces = [...document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece')];
+  const visiblePieces = new Set<Element>();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function drawPieces(time: number) {
+    pieces.forEach((c, i) => {
+      if (!c.offsetParent || (time && !visiblePieces.has(c))) return;
+      const angle = reduce ? 0 : 0.22 * Math.sin(time / 1000 * 0.35 + i * 1.7);
+      printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#1b2029', angle });
+    });
+  }
+  if (!reduce) {
+    const pio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visiblePieces.add(e.target) : visiblePieces.delete(e.target))));
+    pieces.forEach((c) => pio.observe(c));
+    let lastP = 0;
+    const tickP = (now: number) => {
+      if (now - lastP > 500 && !document.hidden && visiblePieces.size) { lastP = now; drawPieces(now); }
+      requestAnimationFrame(tickP);
+    };
+    requestAnimationFrame(tickP);
+  }
+
   function drawAll() {
     document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 }));
     printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
-    document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece').forEach((c) => {
-      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#1b2029' });
-    });
+    drawPieces(0);
     document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
   }
   // wait for the fonts so the MK mark uses Inter Tight

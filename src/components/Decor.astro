@@ -21,7 +21,7 @@ const highlight = (line: string) =>
 ---
 
 <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-  <pre class="deco-code absolute" style={codeAt} set:html={code.map(highlight).join('\n')} />
+  <pre class="deco-code absolute" style={codeAt} set:html={code.map(highlight).join('\n') + '<span class="caret"></span>'} />
   {piece && <canvas class="decor-piece absolute h-[520px] w-[400px] max-w-[60vw]" data-obj={piece} style={pieceAt} />}
 </div>
 
@@ -36,6 +36,12 @@ const highlight = (line: string) =>
   .deco-code :global(.c-kw) { color: #15315c; }
   .deco-code :global(.c-str) { color: #1d3550; }
   .deco-code :global(.c-cm) { color: #181c24; }
+  .deco-code :global(.caret) {
+    display: inline-block; width: 0.6em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em;
+    background: #1c3a6b; animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .deco-code :global(.caret) { animation: none; } }
   @media (max-width: 900px) {
     .deco-code { font-size: 11px; }
   }

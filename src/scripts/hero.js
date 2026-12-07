@@ -45,7 +45,7 @@ float map(vec3 p){
   float row = mix(pawn(q * 1.) , rook(q), step(.5, mod(id, 2.)));
   row = max(row, p.z - 1.5);
   // the knight, alone on the lit square
-  vec3 k = p - vec3(0., 0., -6.5); k.xz *= rot(.35);
+  vec3 k = p - vec3(0., 0., -6.5); k.xz *= rot(.35 + .09 * sin(T * .22));
   float kn = knight(k / 2.1) * 2.1;
   return min(row, kn);
 }`;
@@ -53,7 +53,7 @@ float map(vec3 p){
 export function startHero(canvas) {
   const phone = window.innerWidth < 700;
   return stage(canvas, {
-    look: 'matte', dark: true, still: true,
+    look: 'matte', dark: true, still: false, fps: 24,
     page: '#000000', dark1: '#000000', light: '#f4f4f1', fog: 0.0022, grain: 0.05,
     eye: phone ? [0.2, 2.4, 7.2] : [0.4, 4.2, 6.8], at: phone ? [0, 0.3, -7] : [0, -2.0, -7],
     zoom: phone ? 1.3 : 1.7, sun: [0.35, 1, 0.45],

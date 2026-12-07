@@ -155,7 +155,11 @@ void main(){
   function size() { const s = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
     const w = Math.max(2, Math.round(canvas.clientWidth * s)), h = Math.max(2, Math.round(canvas.clientHeight * s));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h); gl.uniform2f(U('R'), w, h); }
-  function frame() { size(); gl.uniform1f(U('T'), still ? (o.time || 0) : (performance.now() - t0) / 1000 + (o.time || 0));
+  let lastDraw = 0; const minGap = o.fps ? 1000 / o.fps : 0;
+  function frame(now = performance.now()) {
+    if (!still && minGap && now - lastDraw < minGap) { if (visible) raf = requestAnimationFrame(frame); return; }
+    lastDraw = now;
+    size(); gl.uniform1f(U('T'), still ? (o.time || 0) : (performance.now() - t0) / 1000 + (o.time || 0));
     gl.drawArrays(gl.TRIANGLES, 0, 3); if (!still && visible) raf = requestAnimationFrame(frame); }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible) frame(); });
   io.observe(canvas); addEventListener('resize', () => { if (still) frame(); });

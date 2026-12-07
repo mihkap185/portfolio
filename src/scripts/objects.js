@@ -115,14 +115,23 @@ const SUBJECTS = {
 };
 
 // Print a subject into a canvas on a dark tile: light squares, accent parts in 254 blue.
-export function printObject(canvas, name, { cell = 5, ink = '#e6e9ee', accent = ACCENT, height } = {}) {
-  const s = SUBJECTS[name];
+export function printObject(canvas, name, { cell = 5, ink = '#e6e9ee', accent = ACCENT, height, angle = 0 } = {}) {
+  const base = SUBJECTS[name];
+  // optionally turn the subject about its upright axis by `angle` radians
+  const rot = (f) => (x, y, z) => { const [rx, rz] = turn(x, z, angle); return f(rx, y, rz); };
+  const s = angle ? { ...base, scene: rot(base.scene), part: rot(base.part) } : base;
   const H = height || canvas.clientHeight || 154;
   const { g, W } = fit(canvas, H);
   g.clearRect(0, 0, W, H);
   const w = Math.ceil(W / cell), h = Math.ceil(H / cell);
-  const cam = cameraParts(s.scene, s.part, { ...s.view, dark: true });
-  const { a, ids } = tonesParts(w, h, cam, W / H);
+  let a, ids;
+  if (accent === ink) {
+    // one ink only: skip the per-part pass (half the work). A tiny light pool keeps the floor unlit.
+    a = tones(w, h, cameraParts(s.scene, s.part, { ...s.view, dark: true, pool: 1e-4 }).shade, W / H);
+    ids = new Int8Array(w * h);
+  } else {
+    ({ a, ids } = tonesParts(w, h, cameraParts(s.scene, s.part, { ...s.view, dark: true }), W / H));
+  }
   const lit = flip(a);
   for (let i = 0; i < lit.length; i++) if (ids[i] === -1) lit[i] = 1; // no floor: the object stands on the tile
   matrix(g, lit, w, h, cell, ink, (x, y, d) => (ids[y * w + x] === 1 ? accent : ink));
@@ -174,7 +183,7 @@ export function printLogo(canvas, src, { cell = 4, height, colour = '#e6e9ee' } 
 }
 
 // A chessboard edge: two rows of board squares that fade out toward both sides, printed as squares.
-export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c', dir = 'down' } = {}) {
+export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c', dir = 'down', t = null } = {}) {
   const H = canvas.clientHeight;
   const { g, W } = fit(canvas, H);
   g.clearRect(0, 0, W, H);
@@ -183,7 +192,8 @@ export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c', 
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const dark = (Math.floor(x / square) + Math.floor(y / square)) % 2 === 0;
     const u = x / (w - 1), fade = Math.sin(Math.PI * u) ** 1.5, down = dir === 'up' ? (y + 1) / h : 1 - y / h;
-    a[y * w + x] = dark ? 1 - 0.85 * fade * down : 1;
+    const glow = t === null ? 0 : 0.35 * Math.exp(-(((u - t) * 6) ** 2));
+    a[y * w + x] = dark ? 1 - Math.min(1, (0.85 + glow) * fade * down + glow * 0.4 * down) : 1;
   }
   matrix(g, a, w, h, cell, ink);
 }
