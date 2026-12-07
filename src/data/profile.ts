@@ -51,4 +51,4 @@ export const interests = [
 
 // Web3Forms access key (safe to be public; it only lets people send you messages).
 // Messages are delivered to the email registered on Web3Forms, which is never shown on the site.
-export const WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY';
+export const WEB3FORMS_KEY = '3ab7cff5-2ec5-4a30-ae12-dfd30665ed67';
