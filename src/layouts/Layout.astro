@@ -26,6 +26,7 @@ const nav = [
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -105,6 +106,36 @@ const nav = [
       </div>
     </footer>
 
+    <script>
+      // Scroll reveal: boxes, images, headings and rows rise in as they enter the view.
+      const targets = document.querySelectorAll<HTMLElement>(
+        'main .tile, main figure, main .h-section, main .lede, main ol > li, main form, main .rv',
+      );
+      const seen = new Map<Element, number>();
+      targets.forEach((el) => {
+        el.classList.add('rv');
+        // stagger siblings in the same row/grid
+        const parent = el.parentElement!;
+        const i = seen.get(parent) ?? 0;
+        seen.set(parent, i + 1);
+        el.style.setProperty('--rv-delay', `${Math.min(i, 5) * 90}ms`);
+      });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            }),
+          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+        );
+        targets.forEach((el) => io.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add('in'));
+      }
+    </script>
     <script>
       import { printBoardEdge } from '../scripts/objects.js';
       const drawEdges = () =>
