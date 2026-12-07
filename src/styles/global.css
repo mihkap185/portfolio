@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #070a10;
-  --color-surface: #0c111a;
-  --color-surface-2: #101725;
-  --color-border: #171f2c;
-  --color-border-strong: #243044;
-  --color-text: #e6ebf2;
-  --color-muted: #8b96a8;
-  --color-accent: #6ea8ff;
-  --color-accent-2: #8b7bff;
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-2: #121212;
+  --color-border: #1e1e1e;
+  --color-border-strong: #2e2e2e;
+  --color-text: #fafafa;
+  --color-muted: #a3a3a3;
+  --color-accent: #0070ff; /* Team 254 blue */
+  --color-accent-2: #003375; /* dark 254 blue */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -47,7 +47,7 @@ body {
 
 /* ---------- Text ---------- */
 .text-gradient {
-  background: linear-gradient(120deg, #ffffff 0%, #c9dcff 45%, var(--color-accent) 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #bdbdbd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -79,15 +79,27 @@ body {
   box-shadow: 0 10px 40px -15px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 .card:hover::before { opacity: 1; }
+  .card::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    opacity: 0.55;
+    transition: opacity 0.25s, left 0.25s, right 0.25s;
+  }
+  .card:hover::after { opacity: 1; left: 4%; right: 4%; }
 .card-lift:hover { transform: translateY(-3px); }
 
 .icon-tile {
   display: grid;
   place-items: center;
   border-radius: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, var(--color-border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 16%, transparent), color-mix(in srgb, var(--color-accent-2) 8%, transparent));
-  color: var(--color-accent);
+  border: 1px solid var(--color-border-strong);
+  background: linear-gradient(135deg, #1a1a1a, #0b0b0b);
+  color: var(--color-text);
 }
 
 /* ---------- Buttons ---------- */
@@ -102,8 +114,8 @@ body {
   transition: all 0.2s;
 }
 .btn-primary {
-  color: #06101f;
-  background: linear-gradient(135deg, #8dbbff, var(--color-accent));
+  color: #ffffff;
+  background: var(--color-accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent), 0 8px 30px -8px color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
 .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
@@ -124,7 +136,8 @@ body {
   mask: var(--logo) center / contain no-repeat;
 }
 .icon-tile .logo-mask { color: var(--color-text); width: 62%; height: 62%; }
-.icon-tile .logo-mask[style*="254.png"] { width: 82%; height: 82%; }
+.icon-tile .logo-mask[style*="254.png"] { width: 82%; height: 82%; color: var(--color-accent); }
+.logo-mask[style*="254.png"] { color: var(--color-accent); }
 .icon-tile > img { width: 80%; height: 80%; }
 
 /* ---------- CTA band ---------- */

@@ -13,7 +13,7 @@ import photo from '../assets/mihir.jpeg';
     <div>
       <div class="reveal inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-surface/70 px-3.5 py-1.5 text-xs text-muted backdrop-blur">
         <span class="pulse-dot h-2 w-2 rounded-full bg-emerald-400"></span>
-        {profile.role}
+        Online
       </div>
 
       <h1 class="reveal mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style="--delay:80ms">
@@ -46,8 +46,8 @@ import photo from '../assets/mihir.jpeg';
 
     <!-- Photo -->
     <div class="reveal relative mx-auto w-full max-w-[340px]" style="--delay:200ms">
-      <div class="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/30 via-accent-2/15 to-transparent blur-2xl"></div>
-      <div class="float relative rounded-[1.75rem] bg-gradient-to-br from-accent/70 via-border-strong to-accent-2/50 p-px">
+      <div class="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/30 via-accent/10 to-transparent blur-2xl"></div>
+      <div class="float relative rounded-[1.75rem] bg-gradient-to-br from-accent via-border-strong to-accent/40 p-px">
         <div class="relative overflow-hidden rounded-[1.7rem] bg-surface">
           <Image
             src={photo}
@@ -104,7 +104,7 @@ import photo from '../assets/mihir.jpeg';
   <!-- ============ Experience ============ -->
   <section id="experience" class="pt-28">
     <SectionHeading index="02" label="Experience" title="Experience & education" />
-    <ol class="relative ml-5 border-l border-border-strong">
+    <ol class="relative ml-5 border-l border-accent/50">
       {
         timeline.map((item, i) => (
           <li class="reveal relative pb-8 pl-10 last:pb-0" style={`--delay:${i * 90}ms`}>

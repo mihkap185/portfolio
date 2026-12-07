@@ -6,7 +6,7 @@ Personal resume/portfolio site. Astro + Tailwind v4, static, deployed on Vercel 
 - This repo is personal and has NOTHING to do with Team 254. Never add Team 254 remotes or code. The only 254 branding allowed is the white swoosh logo (`public/logos/254.png`) as an affiliation icon, which the user asked for.
 - Team 254 is mentioned ONLY as "Software, FRC Team 254". Never add specifics (subsystems, seasons, robot details, internal info).
 - Never put a phone number or email address on the site. Contact goes through the Web3Forms form on `/contact` (delivers to the email registered on Web3Forms).
-- Keep the dark theme tokens in `src/styles/global.css` (`#070a10` bg, `#171f2c` borders).
+- Theme: black & white with Team 254 blue `#0070ff` as the only accent (tokens in `src/styles/global.css`). Bellarmine seal is grayscale.
 
 ## Where things live
 - `public/logos/` – real logos (254, Bellarmine seal, Java, Python, WPILib, Git, CARLA, Lichess). Use via `<Icon name="logo:python" />` (one-color, tinted) or `<Icon name="img:bcp.png" />` (full color). Sources: Simple Icons (CC0), Devicon (MIT), team254.com, carla.org, wpilibsuite/branding.
