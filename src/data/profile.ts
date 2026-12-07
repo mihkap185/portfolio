@@ -2,47 +2,59 @@
 
 export const profile = {
   name: 'Mihir Kapoor',
-  headline: 'Student · Software @ FRC Team 254 · Chess player',
-  intro:
-    "I'm a student at Bellarmine College Preparatory who loves building software. " +
-    "I work on software for FRC Team 254, and outside of robotics I spend my time " +
-    'coding personal projects and playing chess.',
+  role: 'Software · FRC Team 254',
+  tagline: 'Student at Bellarmine College Preparatory and software member of FRC Team 254.',
+  about: [
+    "I'm a student at Bellarmine College Preparatory and part of the software team at FRC Team 254.",
+    'I work mostly in Java and Python, from robot code with WPILib to autonomous driving simulation with CARLA.',
+    'Outside of robotics, I build personal coding projects and play chess on Lichess.',
+  ],
   links: {
     github: 'https://github.com/mihkap185',
     lichess: 'https://lichess.org/@/Mihkap',
   },
 };
 
-export const experience = [
+export const highlights = [
+  { icon: 'bot', label: 'Robotics', value: 'FRC Team 254' },
+  { icon: 'cap', label: 'School', value: 'Bellarmine College Prep' },
+  { icon: 'code', label: 'Languages', value: 'Java · Python' },
+  { icon: 'crown', label: 'Chess', value: 'Lichess' },
+];
+
+// Experience & education timeline (newest first)
+export const timeline = [
   {
-    role: 'Software',
+    icon: 'bot',
+    title: 'Software',
     org: 'FRC Team 254',
     description: 'Member of the software team.',
   },
-];
-
-export const education = [
   {
-    school: 'Bellarmine College Preparatory',
+    icon: 'cap',
+    title: 'Student',
+    org: 'Bellarmine College Preparatory',
     description: 'High school student.',
   },
 ];
 
 export const skills = [
-  { name: 'Java', note: 'Primary language for robot code' },
-  { name: 'Python', note: 'Scripting, tools and simulation' },
-  { name: 'WPILib', note: 'FRC robot programming framework' },
-  { name: 'Git', note: 'Version control and collaboration' },
-  { name: 'CARLA', note: 'Open-source autonomous driving simulator' },
+  { icon: 'coffee', name: 'Java', category: 'Language', note: 'Primary language for robot code' },
+  { icon: 'terminal', name: 'Python', category: 'Language', note: 'Scripting, tools and simulation' },
+  { icon: 'bot', name: 'WPILib', category: 'Robotics', note: 'FRC robot programming framework' },
+  { icon: 'branch', name: 'Git', category: 'Tools', note: 'Version control and collaboration' },
+  { icon: 'car', name: 'CARLA', category: 'Simulation', note: 'Open-source autonomous driving simulator' },
 ];
 
 export const interests = [
   {
+    icon: 'crown',
     name: 'Chess',
-    description: 'I play regularly on Lichess.',
+    description: 'I play regularly on Lichess. Always up for a game.',
     link: { label: 'Lichess profile', href: 'https://lichess.org/@/Mihkap' },
   },
   {
+    icon: 'code',
     name: 'Coding',
     description: 'Building games, tools and side projects in my free time.',
     link: { label: 'GitHub', href: 'https://github.com/mihkap185' },

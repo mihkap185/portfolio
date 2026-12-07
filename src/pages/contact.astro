@@ -1,71 +1,117 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
 import { profile, WEB3FORMS_KEY } from '../data/profile';
 
 const inputClass =
-  'mt-2 w-full rounded-lg border border-border bg-bg px-4 py-2.5 text-sm text-text placeholder:text-muted/60 outline-none transition focus:border-accent';
+  'mt-2 w-full rounded-xl border border-border-strong bg-bg/70 px-4 py-3 text-sm text-text placeholder:text-muted/50 outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15';
 ---
 
 <Layout title="Contact" description={`Get in touch with ${profile.name}.`}>
-  <div class="fade-up max-w-xl">
-    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Contact</h1>
-    <p class="mt-3 text-muted">
-      Have a question or want to work together? Send me a message and I'll get back to you.
-    </p>
+  <section class="grid gap-12 pb-8 pt-16 sm:pt-24 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+    <!-- Left: intro -->
+    <div>
+      <p class="reveal flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-accent">
+        <span class="h-px w-8 bg-gradient-to-r from-accent to-transparent"></span>Contact
+      </p>
+      <h1 class="reveal mt-4 text-5xl font-extrabold tracking-tight sm:text-6xl" style="--delay:80ms">
+        <span class="text-gradient">Get in touch</span>
+      </h1>
+      <p class="reveal mt-5 max-w-md text-lg text-muted" style="--delay:160ms">
+        Have a question, an opportunity, or just want to say hi? Send me a message and I'll get back to you.
+      </p>
 
-    <form id="contact-form" class="mt-10 space-y-5 rounded-xl border border-border bg-surface p-6">
-      <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
-      <input type="hidden" name="subject" value="New message from your portfolio" />
-      <input type="hidden" name="from_name" value="Portfolio contact form" />
-      <!-- Honeypot spam trap: hidden from people, bots fill it in -->
-      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+      <ul class="mt-10 space-y-3">
+        <li class="card reveal flex items-center gap-4 p-4" style="--delay:200ms">
+          <span class="icon-tile h-10 w-10 shrink-0"><Icon name="clock" class="h-[18px] w-[18px]" /></span>
+          <div>
+            <p class="text-sm font-medium">Quick replies</p>
+            <p class="text-sm text-muted">I usually respond within a few days.</p>
+          </div>
+        </li>
+        <li class="reveal" style="--delay:260ms">
+          <a href={profile.links.github} target="_blank" rel="noopener" class="card card-lift flex items-center gap-4 p-4">
+            <span class="icon-tile h-10 w-10 shrink-0"><Icon name="github" class="h-[18px] w-[18px]" /></span>
+            <div class="flex-1">
+              <p class="text-sm font-medium">GitHub</p>
+              <p class="text-sm text-muted">github.com/mihkap185</p>
+            </div>
+            <Icon name="arrowUpRight" class="h-4 w-4 text-muted" />
+          </a>
+        </li>
+        <li class="reveal" style="--delay:320ms">
+          <a href={profile.links.lichess} target="_blank" rel="noopener" class="card card-lift flex items-center gap-4 p-4">
+            <span class="icon-tile h-10 w-10 shrink-0"><Icon name="crown" class="h-[18px] w-[18px]" /></span>
+            <div class="flex-1">
+              <p class="text-sm font-medium">Lichess</p>
+              <p class="text-sm text-muted">lichess.org/@/Mihkap</p>
+            </div>
+            <Icon name="arrowUpRight" class="h-4 w-4 text-muted" />
+          </a>
+        </li>
+      </ul>
+    </div>
 
-      <label class="block text-sm font-medium">
-        Name
-        <input name="name" required maxlength="100" placeholder="Your name" class={inputClass} />
-      </label>
-      <label class="block text-sm font-medium">
-        Email
-        <input name="email" type="email" required maxlength="200" placeholder="you@example.com" class={inputClass} />
-      </label>
-      <label class="block text-sm font-medium">
-        Message
-        <textarea name="message" required rows="6" maxlength="5000" placeholder="What's on your mind?" class={inputClass}
-        ></textarea>
-      </label>
+    <!-- Right: form -->
+    <div class="reveal relative" style="--delay:150ms">
+      <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/15 via-transparent to-accent-2/10 blur-2xl"></div>
+      <form id="contact-form" class="card relative space-y-5 p-7 sm:p-9">
+        <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+        <input type="hidden" name="subject" value="New message from your portfolio" />
+        <input type="hidden" name="from_name" value="Portfolio contact form" />
+        <!-- Honeypot spam trap: hidden from people, bots fill it in -->
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
 
-      <button
-        type="submit"
-        class="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-bg transition hover:brightness-110 disabled:opacity-60"
-      >
-        Send message
-      </button>
-      <p id="form-status" class="hidden text-sm" role="status"></p>
-    </form>
+        <div>
+          <h2 class="text-xl font-semibold">Send a message</h2>
+          <p class="mt-1 text-sm text-muted">All fields are required.</p>
+        </div>
 
-    <p class="mt-8 text-sm text-muted">
-      You can also find me on
-      <a href={profile.links.github} target="_blank" rel="noopener" class="text-accent hover:underline">GitHub</a>
-      and
-      <a href={profile.links.lichess} target="_blank" rel="noopener" class="text-accent hover:underline">Lichess</a>.
-    </p>
-  </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="block text-sm font-medium">
+            Name
+            <input name="name" required maxlength="100" placeholder="Your name" class={inputClass} />
+          </label>
+          <label class="block text-sm font-medium">
+            Email
+            <input name="email" type="email" required maxlength="200" placeholder="you@example.com" class={inputClass} />
+          </label>
+        </div>
+        <label class="block text-sm font-medium">
+          Message
+          <textarea name="message" required rows="7" maxlength="5000" placeholder="What's on your mind?" class={`${inputClass} resize-y`}
+          ></textarea>
+        </label>
+
+        <button type="submit" class="btn btn-primary w-full justify-center py-3 disabled:cursor-not-allowed disabled:opacity-60">
+          <Icon name="send" class="h-4 w-4" /> <span id="btn-label">Send message</span>
+        </button>
+        <p id="form-status" class="hidden rounded-xl border px-4 py-3 text-sm" role="status"></p>
+        <p class="flex items-center justify-center gap-1.5 text-xs text-muted">
+          <Icon name="shield" class="h-3.5 w-3.5" /> Your info is only used to reply to you.
+        </p>
+      </form>
+    </div>
+  </section>
 </Layout>
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const status = document.getElementById('form-status') as HTMLParagraphElement;
   const button = form.querySelector('button') as HTMLButtonElement;
+  const label = document.getElementById('btn-label') as HTMLSpanElement;
 
   function show(message: string, ok: boolean) {
     status.textContent = message;
-    status.className = `text-sm ${ok ? 'text-emerald-400' : 'text-red-400'}`;
+    status.className = `rounded-xl border px-4 py-3 text-sm ${
+      ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300'
+    }`;
   }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     button.disabled = true;
-    button.textContent = 'Sending...';
+    label.textContent = 'Sending...';
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
@@ -83,7 +129,7 @@ const inputClass =
       show('Could not send your message. Check your connection and try again.', false);
     } finally {
       button.disabled = false;
-      button.textContent = 'Send message';
+      label.textContent = 'Send message';
     }
   });
 </script>

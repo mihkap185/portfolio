@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
 
 interface Props {
@@ -7,8 +8,8 @@ interface Props {
   description?: string;
 }
 
-const { title, description = profile.intro } = Astro.props;
-const pageTitle = title ? `${title} | ${profile.name}` : profile.name;
+const { title, description = profile.tagline } = Astro.props;
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role}`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const nav = [
@@ -23,35 +24,49 @@ const nav = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#070a10" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen bg-bg text-text flex flex-col">
-    <header class="sticky top-0 z-10 border-b border-border bg-bg/80 backdrop-blur">
-      <nav class="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
-        <a href="/" class="font-semibold tracking-tight hover:text-accent transition-colors">
-          {profile.name}
+  <body class="relative min-h-screen text-text flex flex-col overflow-x-hidden">
+    <!-- Decorative background -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div class="bg-grid absolute inset-0"></div>
+      <div class="absolute -top-48 left-1/2 h-[560px] w-[1100px] -translate-x-1/2 rounded-full bg-accent/[0.13] blur-[130px]"></div>
+      <div class="absolute top-[45%] -right-48 h-[520px] w-[520px] rounded-full bg-accent-2/[0.08] blur-[130px]"></div>
+      <div class="absolute -bottom-40 -left-40 h-[480px] w-[480px] rounded-full bg-accent/[0.06] blur-[130px]"></div>
+      <div class="bg-noise absolute inset-0"></div>
+    </div>
+
+    <header id="site-header" class="sticky top-0 z-20 border-b border-transparent transition-colors duration-300">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <a href="/" class="group flex items-center gap-3">
+          <span class="grid h-9 w-9 place-items-center rounded-lg border border-border-strong bg-surface font-mono text-sm font-semibold text-accent transition group-hover:border-accent/60">
+            MK
+          </span>
+          <span class="hidden font-semibold tracking-tight sm:block">{profile.name}</span>
         </a>
-        <ul class="flex gap-1 text-sm">
+        <ul class="flex items-center gap-1 rounded-xl border border-border bg-surface/60 p-1 text-sm backdrop-blur">
           {
             nav.map((item) => (
               <li>
                 <a
                   href={item.href}
                   class:list={[
-                    'rounded-md px-3 py-1.5 transition-colors',
+                    'block rounded-lg px-3.5 py-1.5 transition-colors',
                     path === item.href
-                      ? 'bg-surface text-text border border-border'
+                      ? 'bg-surface-2 text-text shadow-[inset_0_0_0_1px_var(--color-border-strong)]'
                       : 'text-muted hover:text-text',
                   ]}
                 >
@@ -64,19 +79,69 @@ const nav = [
       </nav>
     </header>
 
-    <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:py-16">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-6">
       <slot />
     </main>
 
-    <footer class="border-t border-border">
-      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted">
-        <p>© {new Date().getFullYear()} {profile.name}</p>
-        <div class="flex gap-4">
-          <a href={profile.links.github} target="_blank" rel="noopener" class="hover:text-text">GitHub</a>
-          <a href={profile.links.lichess} target="_blank" rel="noopener" class="hover:text-text">Lichess</a>
-          <a href="/contact" class="hover:text-text">Contact</a>
+    <footer class="mt-24 border-t border-border bg-bg/40 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="font-semibold">{profile.name}</p>
+          <p class="mt-1 text-sm text-muted">{profile.role}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub"
+            class="grid h-10 w-10 place-items-center rounded-lg border border-border text-muted transition hover:border-accent/50 hover:text-text">
+            <Icon name="github" class="h-4 w-4" />
+          </a>
+          <a href={profile.links.lichess} target="_blank" rel="noopener" aria-label="Lichess"
+            class="grid h-10 w-10 place-items-center rounded-lg border border-border text-muted transition hover:border-accent/50 hover:text-text">
+            <Icon name="crown" class="h-4 w-4" />
+          </a>
+          <a href="/contact" aria-label="Contact"
+            class="grid h-10 w-10 place-items-center rounded-lg border border-border text-muted transition hover:border-accent/50 hover:text-text">
+            <Icon name="mail" class="h-4 w-4" />
+          </a>
         </div>
       </div>
+      <p class="border-t border-border py-5 text-center text-xs text-muted">© {new Date().getFullYear()} {profile.name}</p>
     </footer>
+
+    <script>
+      // Header gets a background once you scroll
+      const header = document.getElementById('site-header')!;
+      const onScroll = () => {
+        const scrolled = window.scrollY > 8;
+        header.classList.toggle('bg-bg/75', scrolled);
+        header.classList.toggle('backdrop-blur-md', scrolled);
+        header.classList.toggle('border-border', scrolled);
+        header.classList.toggle('border-transparent', !scrolled);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // Reveal elements as they scroll into view
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      // Cursor spotlight on cards
+      document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+    </script>
   </body>
 </html>
