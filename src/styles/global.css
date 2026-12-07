@@ -9,7 +9,8 @@
   --color-text: #fafafa;
   --color-muted: #a3a3a3;
   --color-accent: #0070ff; /* Team 254 blue */
-  --color-accent-2: #003375; /* dark 254 blue */
+  --color-accent-2: #14508f; /* Bellarmine blue */
+  --color-bcp-light: #7aa6d6; /* lighter Bellarmine blue for text on black */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -86,7 +87,7 @@ body {
     left: 12%;
     right: 12%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-bcp-light), transparent);
     opacity: 0.55;
     transition: opacity 0.25s, left 0.25s, right 0.25s;
   }
@@ -152,7 +153,7 @@ body {
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent) 60%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-bcp-light), transparent);
 }
 
 /* ---------- Scroll reveal (only hides content when JS is running) ---------- */
