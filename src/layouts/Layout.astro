@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/mihir.jpeg';
 import { profile } from '../data/profile';
 
 interface Props {
@@ -52,9 +54,13 @@ const nav = [
     <header id="site-header" class="sticky top-0 z-20 border-b border-transparent transition-colors duration-300">
       <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="/" class="group flex items-center gap-3">
-          <span class="grid h-9 w-9 place-items-center rounded-lg border border-border-strong bg-surface font-mono text-sm font-semibold text-accent transition group-hover:border-accent/60">
-            MK
-          </span>
+          <Image
+            src={photo}
+            alt=""
+            width={96}
+            loading="eager"
+            class="h-9 w-9 rounded-full object-cover object-top ring-1 ring-border-strong transition group-hover:ring-accent/60"
+          />
           <span class="hidden font-semibold tracking-tight sm:block">{profile.name}</span>
         </a>
         <ul class="flex items-center gap-1 rounded-xl border border-border bg-surface/60 p-1 text-sm backdrop-blur">
