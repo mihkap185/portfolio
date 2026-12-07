@@ -23,13 +23,13 @@ const coding = interests.find((i) => i.name === 'Coding')!;
       id="hero"
       role="img"
       aria-label="A chessboard at night. Two rows of pawns and rooks run into the dark, and a single white knight stands on the one lit square."
-      class="block h-[640px] w-full bg-ink md:h-[810px]"
+      class="block h-[560px] w-full bg-ink md:h-[min(680px,calc(100vh-60px))] md:min-h-[600px]"
     ></canvas>
 
     <div class="pointer-events-none absolute inset-0">
       <div class="wrap relative h-full">
         <!-- Headline, low on the left -->
-        <div class="pointer-events-auto absolute bottom-16 left-5 right-5 md:bottom-[100px] md:left-20 md:right-auto md:w-[720px]">
+        <div class="pointer-events-auto absolute bottom-16 left-5 right-5 md:bottom-[72px] md:left-20 md:right-auto md:w-[720px]">
           <h1 class="text-[36px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">
             <span class="md:whitespace-nowrap">{profile.name}</span><br /><span class="text-ink-muted md:whitespace-nowrap">Robot software at FRC Team 254.</span>
           </h1>
@@ -42,7 +42,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
         </div>
 
         <!-- Two tiles, bottom right -->
-        <div class="pointer-events-auto absolute bottom-[100px] right-20 hidden w-[400px] flex-col gap-4 lg:flex">
+        <div class="pointer-events-auto absolute bottom-[72px] right-20 hidden w-[400px] flex-col gap-4 lg:flex">
           <a href="#experience" class="tile group relative flex h-[154px]">
             <canvas class="obj h-[154px] w-[190px] shrink-0" data-obj="robot" role="img" aria-label="An FRC swerve-drive robot with blue bumpers, drawn in small squares."></canvas>
             <div class="flex flex-col justify-end p-5 pl-2">
@@ -103,7 +103,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   <section class="px-5 md:px-0">
     <div class="mx-auto grid max-w-[1176px] overflow-hidden bg-ink text-ink-text md:grid-cols-[1fr_440px]">
       <div class="flex flex-col justify-center p-10 md:p-16">
-        {profile.about.slice(1).map((p) => <p class="font-serif text-[24px] italic leading-[1.3] md:text-[29px] [&+p]:mt-5">{p}</p>)}
+        {profile.about.slice(1).map((p) => <p class="text-[22px] font-light leading-[1.45] text-ink-text md:text-[26px] [&+p]:mt-5 [&+p]:text-ink-muted">{p}</p>)}
       </div>
       <canvas id="mark" class="block h-[300px] w-full md:h-[420px]" role="img" aria-label="The letters MK drawn large in small squares, the M in blue."></canvas>
     </div>

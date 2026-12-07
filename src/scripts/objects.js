@@ -94,9 +94,14 @@ export function printMark(canvas, { cell = 8, height } = {}) {
   const draw = (letters) =>
     paint(w, h, (p, pw, ph) => {
       p.fillStyle = '#000';
-      p.font = `500 ${ph * 0.78}px "Inter Tight", Inter, sans-serif`;
-      p.textBaseline = 'alphabetic';
-      p.fillText(letters, pw * 0.1, ph * 0.8);
+      // size the full "MK" to fit the canvas with a margin, then draw `letters` at the same size
+      let size = ph * 0.8;
+      p.font = `500 ${size}px "Inter Tight", Inter, sans-serif`;
+      size *= Math.min(1, (pw * 0.82) / p.measureText('MK').width);
+      p.font = `500 ${size}px "Inter Tight", Inter, sans-serif`;
+      p.textBaseline = 'middle';
+      const full = p.measureText('MK').width;
+      p.fillText(letters, (pw - full) / 2, ph * 0.54);
     });
   const all = draw('MK');
   const m = draw('M');

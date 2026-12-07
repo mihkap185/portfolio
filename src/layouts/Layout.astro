@@ -48,21 +48,6 @@ const nav = [
     />
   </head>
   <body class="min-h-screen flex flex-col bg-page text-page-text">
-    <!-- Utility strip: always black -->
-    <div class="bg-ink text-ink-text">
-      <div class="wrap flex h-7 items-center justify-between text-[13px]">
-        <div class="flex items-center gap-5 overflow-hidden whitespace-nowrap">
-          <span class="flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
-          <span class="text-ink-muted">FRC Team 254</span>
-          <span class="hidden text-ink-muted sm:inline">Bellarmine College Preparatory</span>
-        </div>
-        <div class="hidden items-center gap-5 sm:flex">
-          <a href={profile.links.github} target="_blank" rel="noopener" class="text-ink-muted hover:text-ink-text">GitHub</a>
-          <a href={profile.links.lichess} target="_blank" rel="noopener" class="text-ink-muted hover:text-ink-text">Lichess</a>
-        </div>
-      </div>
-    </div>
-
     <!-- Nav: white in light mode, near-black in dark mode -->
     <header class="sticky top-0 z-30 border-b border-rule bg-nav text-nav-text">
       <nav class="wrap flex h-[60px] items-center justify-between text-[15px]">
@@ -70,6 +55,7 @@ const nav = [
           <a href="/" class="flex items-center gap-2.5 font-medium">
             <Image src={photo} alt="" width={64} loading="eager" class="h-7 w-7 object-cover object-top" />
             {profile.name}
+            <span class="ml-1 flex items-center gap-1.5 text-[13px] font-normal text-page-muted"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
           </a>
           <ul class="hidden items-center gap-7 md:flex">
             {
@@ -91,8 +77,6 @@ const nav = [
           <ul class="flex items-center gap-5 md:hidden">
             {nav.slice(1).map((item) => <li><a href={item.href} class="hover:text-accent">{item.label}</a></li>)}
           </ul>
-          <a href={profile.links.github} target="_blank" rel="noopener" class="hidden hover:text-accent md:inline">GitHub</a>
-          <a href={profile.links.lichess} target="_blank" rel="noopener" class="hidden hover:text-accent md:inline">Lichess</a>
           <button
             id="theme-toggle"
             type="button"
