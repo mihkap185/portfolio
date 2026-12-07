@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import Decor from '../components/Decor.astro';
 import { profile, timeline, skills, interests } from '../data/profile';
 import photo from '../assets/mihir.jpeg';
 
@@ -64,8 +65,15 @@ const coding = interests.find((i) => i.name === 'Coding')!;
     </div>
   </section>
 
+  <!-- The board carries on under the picture -->
+  <canvas id="board-edge" class="block h-[72px] w-full" aria-hidden="true"></canvas>
+
   <!-- ================= About ================= -->
-  <section id="about" class="scroll-mt-16 py-28">
+  <section id="about" class="relative isolate scroll-mt-16 pb-28 pt-28">
+    <Decor
+      code={['// swerve drive, every 20 ms', 'var states = kinematics', '    .toSwerveModuleStates(speeds);', 'for (int i = 0; i < 4; i++)', '  modules[i].setState(states[i]);']}
+      piece="queen" pieceSide="right" pieceTop="38%"
+    />
     <div class="wrap">
       <h2 class="h-section">Robots, simulators and chess.</h2>
       <p class="lede mx-auto mt-5 max-w-[640px]">{profile.about[0]}</p>
@@ -110,7 +118,11 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   </section>
 
   <!-- ================= Experience ================= -->
-  <section id="experience" class="scroll-mt-16 py-28">
+  <section id="experience" class="relative isolate scroll-mt-16 py-28">
+    <Decor
+      code={['double error = target - pos;', 'double out = kP * error', '    + kD * (error - lastError);', 'motor.set(out);', 'lastError = error;']}
+      codeSide="right" piece="rook" pieceSide="left" pieceTop="30%"
+    />
     <div class="wrap">
       <h2 class="h-section">Experience and education.</h2>
       <ol class="mx-auto mt-14 max-w-[1175px] border-t border-rule">
@@ -135,7 +147,11 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   </section>
 
   <!-- ================= Skills: logos printed in squares ================= -->
-  <section id="skills" class="scroll-mt-16 pb-28">
+  <section id="skills" class="relative isolate scroll-mt-16 pb-28 pt-28">
+    <Decor
+      code={['# CARLA: spawn a car, add a lidar', 'car = world.spawn_actor(bp, spawn)', 'car.set_autopilot(True)', 'lidar = world.spawn_actor(', '    lidar_bp, mount, attach_to=car)']}
+      codeSide="left" piece="king" pieceSide="right" pieceTop="30%"
+    />
     <div class="wrap">
       <h2 class="h-section">What I work with.</h2>
       <p class="lede mx-auto mt-5 max-w-[640px]">Languages, frameworks and tools I use for robotics, simulation and side projects.</p>
@@ -165,7 +181,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
 
 <script>
   import { startHero } from '../scripts/hero.js';
-  import { printObject, printMark, printLogo } from '../scripts/objects.js';
+  import { printObject, printMark, printLogo, printBoardEdge } from '../scripts/objects.js';
 
   const hero = document.getElementById('hero') as HTMLCanvasElement;
   if (!startHero(hero)) hero.style.background = '#000';
@@ -173,6 +189,10 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   function drawAll() {
     document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 }));
     printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
+    printBoardEdge(document.getElementById('board-edge') as HTMLCanvasElement, { cell: 6, square: 6 });
+    document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece').forEach((c) => {
+      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 5, ink: '#4a5468', accent: '#2f78ea' });
+    });
     document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
   }
   // wait for the fonts so the MK mark uses Inter Tight

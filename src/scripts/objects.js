@@ -64,15 +64,58 @@ function knight(x, y, z) {
 }
 const knightPart = (x, y, z) => (y < 0.36 ? 1 : 0); // the base ring
 
+
+// ---------- More chess pieces for the page background ----------
+const pieceBase = (x, y, z) => Math.min(cyl(x, y - 0.1, z, 0.48, 0.1), cyl(x, y - 0.25, z, 0.38, 0.06));
+function rook(x, y, z) {
+  const body = cyl(x, y - 0.8, z, 0.3, 0.6);
+  let top = cyl(x, y - 1.46, z, 0.4, 0.14);
+  const ax = Math.abs(x), az = Math.abs(z);
+  top = Math.max(top, -box(ax, y - 1.58, z, 0.08, 0.1, 0.6), -box(x, y - 1.58, az, 0.6, 0.1, 0.08));
+  return Math.min(pieceBase(x, y, z), body, top);
+}
+function bishop(x, y, z) {
+  const body = cyl(x, y - 0.75, z, 0.24, 0.5);
+  const collar = cyl(x, y - 1.25, z, 0.32, 0.045);
+  const head = Math.hypot(x, (y - 1.58) * 0.72, z) - 0.27;
+  const [sx, sy] = turn(x - 0.08, y - 1.68, -0.7);
+  const slit = box(sx, sy, z, 0.03, 0.2, 0.4);
+  const tip = sphere(x, y - 1.98, z, 0.08);
+  return Math.min(pieceBase(x, y, z), body, collar, Math.max(head, -slit), tip);
+}
+function queen(x, y, z) {
+  const body = cyl(x, y - 0.85, z, 0.28, 0.62);
+  const collar = cyl(x, y - 1.5, z, 0.37, 0.05);
+  const crown = cyl(x, y - 1.66, z, 0.31, 0.12);
+  const a = Math.atan2(z, x), k = Math.PI / 4, aa = a - k * Math.round(a / k), rr = Math.hypot(x, z);
+  const spikes = sphere(rr * Math.cos(aa) - 0.3, y - 1.82, rr * Math.sin(aa), 0.07);
+  const ball = sphere(x, y - 1.92, z, 0.11);
+  return Math.min(pieceBase(x, y, z), body, collar, crown, spikes, ball);
+}
+function king(x, y, z) {
+  const body = cyl(x, y - 0.88, z, 0.3, 0.66);
+  const collar = cyl(x, y - 1.56, z, 0.38, 0.05);
+  const head = cyl(x, y - 1.74, z, 0.27, 0.14);
+  const cross = Math.min(box(x, y - 2.12, z, 0.055, 0.2, 0.055), box(x, y - 2.14, z, 0.16, 0.055, 0.055));
+  return Math.min(pieceBase(x, y, z), body, collar, head, cross);
+}
+const noPart = () => 0;
+const kingPart = (x, y, z) => (y > 1.9 ? 1 : 0); // the cross in 254 blue
+const pieceView = { eye: [1.6, 1.9, 5.2], at: [0, 1.1, 0], zoom: 3.3, light: [-0.6, 1, 0.7], pool: 4 };
+
 const SUBJECTS = {
   robot: { scene: robot, part: robotPart, view: { eye: [3.4, 3.0, 4.6], at: [0, 0.75, 0], zoom: 3.0, light: [-0.5, 1, 0.6], pool: 7 } },
   car: { scene: car, part: carPart, view: { eye: [2.2, 1.9, 5.2], at: [0, 0.6, 0], zoom: 3.6, light: [-0.4, 1, 0.7], pool: 7 } },
   laptop: { scene: laptop, part: laptopPart, view: { eye: [2.4, 2.4, 3.6], at: [0, 0.3, -0.2], zoom: 2.4, light: [-0.5, 1, 0.9], pool: 6 } },
   knight: { scene: knight, part: knightPart, view: { eye: [-1.4, 1.6, 4.4], at: [0.05, 0.7, 0], zoom: 2.4, light: [-0.6, 1, 0.7], pool: 4 } },
+  rook: { scene: rook, part: noPart, view: pieceView },
+  bishop: { scene: bishop, part: noPart, view: pieceView },
+  queen: { scene: queen, part: noPart, view: pieceView },
+  king: { scene: king, part: kingPart, view: pieceView },
 };
 
 // Print a subject into a canvas on a dark tile: light squares, accent parts in 254 blue.
-export function printObject(canvas, name, { cell = 5, ink = '#e6e9ee', height } = {}) {
+export function printObject(canvas, name, { cell = 5, ink = '#e6e9ee', accent = ACCENT, height } = {}) {
   const s = SUBJECTS[name];
   const H = height || canvas.clientHeight || 154;
   const { g, W } = fit(canvas, H);
@@ -82,7 +125,7 @@ export function printObject(canvas, name, { cell = 5, ink = '#e6e9ee', height } 
   const { a, ids } = tonesParts(w, h, cam, W / H);
   const lit = flip(a);
   for (let i = 0; i < lit.length; i++) if (ids[i] === -1) lit[i] = 1; // no floor: the object stands on the tile
-  matrix(g, lit, w, h, cell, ink, (x, y, d) => (ids[y * w + x] === 1 ? ACCENT : ink));
+  matrix(g, lit, w, h, cell, ink, (x, y, d) => (ids[y * w + x] === 1 ? accent : ink));
 }
 
 // Print text (the MK mark) as squares, cropped, one letter in the accent.
@@ -128,6 +171,21 @@ export function printLogo(canvas, src, { cell = 4, height, colour = '#e6e9ee' } 
     matrix(g, a, w, h, cell, colour);
   };
   img.src = src;
+}
+
+// A chessboard edge: two rows of board squares that fade out toward both sides, printed as squares.
+export function printBoardEdge(canvas, { cell = 6, square = 8, ink = '#2b313c' } = {}) {
+  const H = canvas.clientHeight;
+  const { g, W } = fit(canvas, H);
+  g.clearRect(0, 0, W, H);
+  const w = Math.ceil(W / cell), h = Math.ceil(H / cell);
+  const a = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dark = (Math.floor(x / square) + Math.floor(y / square)) % 2 === 0;
+    const u = x / (w - 1), fade = Math.sin(Math.PI * u) ** 1.5, down = 1 - y / h;
+    a[y * w + x] = dark ? 1 - 0.85 * fade * down : 1;
+  }
+  matrix(g, a, w, h, cell, ink);
 }
 
 export { ACCENT, ACCENT_2 };

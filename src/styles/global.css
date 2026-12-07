@@ -2,7 +2,7 @@
 
 /* Direction: dark photograph. Two worlds only:
    - ink: black with white type (utility strip, hero, band, footer). Always black.
-   - page: the sections between. White with navy type in light mode, near-black in dark mode (the default).
+   - page: the sections between, near-black. (Dark only: light mode was removed at the user's request.)
    One accent, Team 254 blue, used inside the square-built pictures and the primary links.
    Nothing bold. No radius anywhere except the pill buttons. */
 
@@ -27,15 +27,6 @@
   --color-nav-text: #e9edf2;
 }
 
-html[data-theme="light"] {
-  --color-page: #ffffff;
-  --color-page-text: #0b1733;
-  --color-page-muted: #5b6b85;
-  --color-rule: #e3e7ee;
-  --color-nav: #ffffff;
-  --color-nav-text: #0b1733;
-  color-scheme: light;
-}
 
 html {
   background: var(--color-page);
@@ -50,9 +41,6 @@ body {
 ::selection { background: color-mix(in srgb, var(--color-accent) 40%, transparent); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-/* Show the right icon on the theme toggle */
-html[data-theme="light"] .theme-icon-sun { display: none; }
-html:not([data-theme="light"]) .theme-icon-moon { display: none; }
 
 @layer components {
   .wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 80px; }
