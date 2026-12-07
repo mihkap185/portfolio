@@ -1,51 +1,42 @@
 ---
-// Per-section background: a short code snippet in the section's top margin and a chess piece
-// printed in squares, half in the side gutter. Decorative only. Place inside a `relative isolate` section.
+// Per-section background layer that sits UNDER the content: a long code block and a large chess
+// piece printed in squares, both very dim. Decorative only.
+// Place inside a `relative isolate` section; it fills the section and is clipped to it.
 interface Props {
   code: string[];
-  codeSide?: 'left' | 'right';
+  codeAt?: string; // CSS position for the code block, e.g. "top:8%;left:6%"
   piece?: 'queen' | 'rook' | 'bishop' | 'king' | 'knight';
-  pieceSide?: 'left' | 'right';
-  pieceTop?: string;
+  pieceAt?: string; // CSS position for the piece
 }
-const { code, codeSide = 'left', piece, pieceSide = 'right', pieceTop = '45%' } = Astro.props;
+const { code, codeAt = 'top:6%;left:6%', piece, pieceAt = 'top:10%;right:6%' } = Astro.props;
 
-const KEYWORDS = /\b(public|void|var|for|int|double|True|lambda|return|new|import|from|def)\b/g;
+const KEYWORDS = /\b(function|const|let|return|for|of|if|else|await|async|export|import|from|def|in|while|true|false|null|new)\b/g;
 const highlight = (line: string) =>
   line
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/("[^"]*")/g, '<span class="c-str">$1</span>')
+    .replace(/('[^']*')/g, '<span class="c-str">$1</span>')
     .replace(KEYWORDS, '<span class="c-kw">$1</span>')
-    .replace(/^(\$|\/\/|#)(.*)$/, '<span class="c-cm">$1$2</span>');
+    .replace(/^(\s*)(\/\/.*|#.*)$/, '$1<span class="c-cm">$2</span>');
 ---
 
-<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 hidden overflow-hidden lg:block">
-  <pre
-    class="deco-code absolute top-7"
-    style={codeSide === 'left' ? 'left:max(80px, calc(50% - 640px))' : 'right:max(80px, calc(50% - 640px))'}
-    set:html={code.map(highlight).join('\n')}
-  />
-  {
-    piece && (
-      <canvas
-        class="decor-piece absolute h-[340px] w-[250px]"
-        data-obj={piece}
-        style={`top:${pieceTop};${pieceSide}:max(-40px, calc(50% - 760px))`}
-      />
-    )
-  }
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+  <pre class="deco-code absolute" style={codeAt} set:html={code.map(highlight).join('\n')} />
+  {piece && <canvas class="decor-piece absolute h-[520px] w-[400px] max-w-[60vw]" data-obj={piece} style={pieceAt} />}
 </div>
 
 <style>
   .deco-code {
     font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 1.75;
-    color: #5b6576;
+    font-size: 14px;
+    line-height: 1.85;
+    color: #1e232c;
     white-space: pre;
   }
-  .deco-code :global(.c-kw) { color: #3d82ea; }
-  .deco-code :global(.c-str) { color: #7aa6d6; }
-  .deco-code :global(.c-cm) { color: #434b58; }
+  .deco-code :global(.c-kw) { color: #15315c; }
+  .deco-code :global(.c-str) { color: #1d3550; }
+  .deco-code :global(.c-cm) { color: #181c24; }
+  @media (max-width: 900px) {
+    .deco-code { font-size: 11px; }
+  }
 </style>

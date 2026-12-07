@@ -71,8 +71,22 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   <!-- ================= About ================= -->
   <section id="about" class="relative isolate scroll-mt-16 pb-28 pt-28">
     <Decor
-      code={['// swerve drive, every 20 ms', 'var states = kinematics', '    .toSwerveModuleStates(speeds);', 'for (int i = 0; i < 4; i++)', '  modules[i].setState(states[i]);']}
-      piece="queen" pieceSide="right" pieceTop="38%"
+      code={[
+        '// search: look a few moves ahead',
+        'function search(board, depth, alpha, beta) {',
+        '  if (depth === 0) return evaluate(board);',
+        '  for (const move of board.legalMoves()) {',
+        '    board.play(move);',
+        '    const score = -search(board, depth - 1, -beta, -alpha);',
+        '    board.undo(move);',
+        '    if (score >= beta) return beta;',
+        '    if (score > alpha) alpha = score;',
+        '  }',
+        '  return alpha;',
+        '}',
+      ]}
+      codeAt="top:5%;left:5%"
+      piece="queen" pieceAt="top:12%;right:3%"
     />
     <div class="wrap">
       <h2 class="h-section">Robots, simulators and chess.</h2>
@@ -120,8 +134,19 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   <!-- ================= Experience ================= -->
   <section id="experience" class="relative isolate scroll-mt-16 py-28">
     <Decor
-      code={['double error = target - pos;', 'double out = kP * error', '    + kD * (error - lastError);', 'motor.set(out);', 'lastError = error;']}
-      codeSide="right" piece="rook" pieceSide="left" pieceTop="30%"
+      code={[
+        '# every square a knight can reach',
+        'JUMPS = [(1, 2), (2, 1), (2, -1), (1, -2),',
+        '         (-1, -2), (-2, -1), (-2, 1), (-1, 2)]',
+        '',
+        'def knight_moves(file, rank):',
+        '    for df, dr in JUMPS:',
+        '        f, r = file + df, rank + dr',
+        '        if 0 <= f < 8 and 0 <= r < 8:',
+        '            yield f, r',
+      ]}
+      codeAt="top:10%;right:6%"
+      piece="rook" pieceAt="top:-4%;left:3%"
     />
     <div class="wrap">
       <h2 class="h-section">Experience and education.</h2>
@@ -149,8 +174,19 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   <!-- ================= Skills: logos printed in squares ================= -->
   <section id="skills" class="relative isolate scroll-mt-16 pb-28 pt-28">
     <Decor
-      code={['# CARLA: spawn a car, add a lidar', 'car = world.spawn_actor(bp, spawn)', 'car.set_autopilot(True)', 'lidar = world.spawn_actor(', '    lidar_bp, mount, attach_to=car)']}
-      codeSide="left" piece="king" pieceSide="right" pieceTop="30%"
+      code={[
+        '// load the projects for this page',
+        "const projects = await getCollection('projects');",
+        'const featured = projects',
+        '  .filter((p) => p.data.featured)',
+        '  .sort((a, b) => b.data.date - a.data.date);',
+        '',
+        'export function label({ title, tech }) {',
+        "  return title + ' · ' + tech.join(', ');",
+        '}',
+      ]}
+      codeAt="top:6%;left:6%"
+      piece="king" pieceAt="top:-2%;right:5%"
     />
     <div class="wrap">
       <h2 class="h-section">What I work with.</h2>
@@ -191,7 +227,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
     printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
     printBoardEdge(document.getElementById('board-edge') as HTMLCanvasElement, { cell: 6, square: 6 });
     document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece').forEach((c) => {
-      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 5, ink: '#4a5468', accent: '#2f78ea' });
+      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#152c52' });
     });
     document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
   }
