@@ -1,128 +1,92 @@
 ---
-// Animated background: drifting aurora glows (CSS) + flowing silk ribbons (canvas).
-// Colors: Team 254 blue (#0070ff) and Bellarmine blue (#14508f / #7aa6d6).
+// Static background that scrolls WITH the page (like one long canvas).
+// Flowing "silk ribbons" + soft glows are placed down the full page height,
+// in Team 254 blue (#0070ff) and Bellarmine blue (#14508f / #7aa6d6).
+// Everything is generated here at build time as SVG: no animation, no JS.
+
+const W = 1440;
+const H = 700;
+const SPACING = 1000; // vertical distance between ribbons (px)
+const COUNT = 8; // enough for long pages; extra ones are clipped on short pages
+
+const C254 = '#0070ff';
+const BCP = '#14508f';
+const BCP_LIGHT = '#7aa6d6';
+
+const variants = [
+  { amp: 0.17, freq: 1.2, phase: 0.0, lines: 28, spread: 0.16, from: C254, to: BCP_LIGHT, opacity: 0.32, flip: false },
+  { amp: 0.2, freq: 0.9, phase: 1.7, lines: 24, spread: 0.2, from: BCP, to: C254, opacity: 0.3, flip: true },
+  { amp: 0.14, freq: 1.5, phase: 3.1, lines: 22, spread: 0.13, from: BCP_LIGHT, to: BCP, opacity: 0.26, flip: false },
+];
+
+function ribbonPaths(v: (typeof variants)[number]) {
+  const paths: { d: string; o: number }[] = [];
+  for (let i = 0; i < v.lines; i++) {
+    const k = i / (v.lines - 1) - 0.5; // -0.5..0.5 across the ribbon
+    let d = '';
+    for (let x = 0; x <= W; x += 16) {
+      const u = x / W;
+      const y =
+        H / 2 +
+        Math.sin(u * Math.PI * 2 * v.freq + v.phase + k * 1.3) * v.amp * H +
+        Math.sin(u * Math.PI * v.freq - v.phase * 0.6) * v.amp * 0.6 * H +
+        k * v.spread * H * (0.55 + 0.45 * Math.sin(u * 5 + v.phase));
+      d += `${x === 0 ? 'M' : 'L'}${x} ${y.toFixed(1)}`;
+    }
+    paths.push({ d, o: 1 - Math.abs(k) * 1.5 });
+  }
+  return paths;
+}
+
+const ribbons = Array.from({ length: COUNT }, (_, n) => {
+  const v = variants[n % variants.length];
+  return { top: 80 + n * SPACING, flip: v.flip, v, paths: ribbonPaths(v), id: `rg${n}` };
+});
+
+// Soft glows, alternating sides, also spread down the page
+const glows = Array.from({ length: COUNT }, (_, n) => ({
+  top: -200 + n * SPACING * 0.9,
+  side: n % 2 === 0 ? 'left' : 'right',
+  color: n % 2 === 0 ? 'rgb(0 112 255 / 0.22)' : 'rgb(20 80 143 / 0.35)',
+  size: n === 0 ? 900 : 700,
+}));
 ---
 
-<div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg">
-  <div class="aurora aurora-1"></div>
-  <div class="aurora aurora-2"></div>
-  <div class="aurora aurora-3"></div>
-  <canvas id="flow-bg" class="absolute inset-0 h-full w-full"></canvas>
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,#000_100%)]"></div>
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+  {
+    glows.map((g) => (
+      <div
+        class="absolute rounded-full"
+        style={`top:${g.top}px;${g.side === 'left' ? 'left:-15%' : 'right:-15%'};width:${g.size}px;height:${g.size}px;background:radial-gradient(circle, ${g.color}, transparent 65%);filter:blur(60px);`}
+      />
+    ))
+  }
+
+  {
+    ribbons.map((r) => (
+      <svg
+        class="absolute left-0 w-full"
+        style={`top:${r.top}px;height:${H}px;${r.flip ? 'transform:scaleX(-1);' : ''}`}
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id={r.id} x1="0" y1="0" x2={W} y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color={r.v.from} stop-opacity="0" />
+            <stop offset="0.25" stop-color={r.v.from} />
+            <stop offset="0.75" stop-color={r.v.to} />
+            <stop offset="1" stop-color={r.v.to} stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <g stroke={`url(#${r.id})`} stroke-width="1" opacity={r.v.opacity} vector-effect="non-scaling-stroke">
+          {r.paths.map((p) => (
+            <path d={p.d} stroke-opacity={p.o.toFixed(2)} vector-effect="non-scaling-stroke" />
+          ))}
+        </g>
+      </svg>
+    ))
+  }
+
   <div class="bg-noise absolute inset-0"></div>
 </div>
-
-<style>
-  .aurora {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(110px);
-    will-change: transform;
-  }
-  .aurora-1 {
-    width: 900px; height: 520px; top: -220px; left: 50%; margin-left: -450px;
-    background: radial-gradient(circle, rgb(0 112 255 / 0.30), transparent 65%);
-    animation: drift-1 26s ease-in-out infinite alternate;
-  }
-  .aurora-2 {
-    width: 700px; height: 700px; top: 30%; right: -260px;
-    background: radial-gradient(circle, rgb(20 80 143 / 0.45), transparent 65%);
-    animation: drift-2 32s ease-in-out infinite alternate;
-  }
-  .aurora-3 {
-    width: 640px; height: 640px; bottom: -260px; left: -220px;
-    background: radial-gradient(circle, rgb(0 112 255 / 0.16), rgb(20 80 143 / 0.18) 40%, transparent 70%);
-    animation: drift-3 38s ease-in-out infinite alternate;
-  }
-  @keyframes drift-1 { to { transform: translate(-140px, 80px) scale(1.15); } }
-  @keyframes drift-2 { to { transform: translate(-180px, -120px) scale(0.9); } }
-  @keyframes drift-3 { to { transform: translate(200px, -140px) scale(1.2); } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .aurora { animation: none; }
-  }
-</style>
-
-<script>
-  const canvas = document.getElementById('flow-bg') as HTMLCanvasElement;
-  const ctx = canvas.getContext('2d');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Each ribbon is a bundle of thin lines following the same flowing wave,
-  // slightly offset so together they look like silk.
-  const ribbons = [
-    { y: 0.22, amp: 0.09, freq: 1.4, speed: 0.12, lines: 26, spread: 0.07, from: [0, 112, 255], to: [122, 166, 214], alpha: 0.16 },
-    { y: 0.58, amp: 0.12, freq: 1.0, speed: -0.09, lines: 22, spread: 0.09, from: [20, 80, 143], to: [0, 112, 255], alpha: 0.13 },
-    { y: 0.86, amp: 0.07, freq: 1.8, speed: 0.07, lines: 18, spread: 0.06, from: [122, 166, 214], to: [20, 80, 143], alpha: 0.09 },
-  ];
-
-  let w = 0, h = 0, dpr = 1;
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function draw(t: number) {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, w, h);
-    const time = t / 1000;
-    const step = Math.max(8, w / 120);
-
-    for (const r of ribbons) {
-      const grad = ctx.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, `rgba(${r.from.join(',')},0)`);
-      grad.addColorStop(0.3, `rgba(${r.from.join(',')},1)`);
-      grad.addColorStop(0.7, `rgba(${r.to.join(',')},1)`);
-      grad.addColorStop(1, `rgba(${r.to.join(',')},0)`);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1;
-
-      for (let i = 0; i < r.lines; i++) {
-        const k = i / (r.lines - 1) - 0.5; // -0.5..0.5 across the ribbon
-        ctx.globalAlpha = r.alpha * (1 - Math.abs(k) * 1.4);
-        ctx.beginPath();
-        for (let x = -step; x <= w + step; x += step) {
-          const u = x / w;
-          const phase = time * r.speed * Math.PI * 2;
-          const y =
-            r.y * h +
-            Math.sin(u * Math.PI * 2 * r.freq + phase + k * 1.2) * r.amp * h +
-            Math.sin(u * Math.PI * 2 * r.freq * 0.5 - phase * 0.7) * r.amp * 0.6 * h +
-            k * r.spread * h * (0.6 + 0.4 * Math.sin(u * 6 + phase));
-          if (x === -step) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  let last = 0;
-  function loop(t: number) {
-    // ~30fps is plenty for slow motion and saves battery
-    if (t - last > 33) {
-      draw(t);
-      last = t;
-    }
-    if (!document.hidden) requestAnimationFrame(loop);
-  }
-
-  resize();
-  window.addEventListener('resize', () => {
-    resize();
-    if (reduceMotion) draw(0);
-  });
-  if (reduceMotion) {
-    draw(0);
-  } else {
-    requestAnimationFrame(loop);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) requestAnimationFrame(loop);
-    });
-  }
-</script>
