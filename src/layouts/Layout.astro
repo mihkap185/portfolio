@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = profile.intro } = Astro.props;
+const pageTitle = title ? `${title} | ${profile.name}` : profile.name;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-bg text-text flex flex-col">
+    <header class="sticky top-0 z-10 border-b border-border bg-bg/80 backdrop-blur">
+      <nav class="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
+        <a href="/" class="font-semibold tracking-tight hover:text-accent transition-colors">
+          {profile.name}
+        </a>
+        <ul class="flex gap-1 text-sm">
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={[
+                    'rounded-md px-3 py-1.5 transition-colors',
+                    path === item.href
+                      ? 'bg-surface text-text border border-border'
+                      : 'text-muted hover:text-text',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:py-16">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted">
+        <p>© {new Date().getFullYear()} {profile.name}</p>
+        <div class="flex gap-4">
+          <a href={profile.links.github} target="_blank" rel="noopener" class="hover:text-text">GitHub</a>
+          <a href={profile.links.lichess} target="_blank" rel="noopener" class="hover:text-text">Lichess</a>
+          <a href="/contact" class="hover:text-text">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
