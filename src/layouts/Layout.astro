@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { title, description = profile.tagline } = Astro.props;
-const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.role}`;
+const pageTitle = title ? `${title} – ${profile.name}` : `${profile.name} – Portfolio`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const nav = [
@@ -28,7 +28,8 @@ const nav = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>document.documentElement.classList.add('js');</script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#000000" />
