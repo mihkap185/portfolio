@@ -55,8 +55,8 @@ export function startHero(canvas) {
   return stage(canvas, {
     look: 'matte', dark: true, still: true,
     page: '#000000', dark1: '#000000', light: '#f4f4f1', fog: 0.0022, grain: 0.05,
-    eye: phone ? [0.2, 2.4, 7.2] : [0.4, 2.6, 7.5], at: phone ? [0, 0.7, -7] : [0, 0.05, -7],
-    zoom: phone ? 1.25 : 1.55, sun: [0.35, 1, 0.45],
-    pool: [0, -6.5], poolk: 0.035, quality: 0.8, map: MAP,
+    eye: phone ? [0.2, 2.4, 7.2] : [0.4, 4.2, 6.8], at: phone ? [0, 0.3, -7] : [0, -2.0, -7],
+    zoom: phone ? 1.3 : 1.7, sun: [0.35, 1, 0.45],
+    pool: [0, -7.5], poolk: 0.022, quality: 0.8, map: MAP,
   });
 }

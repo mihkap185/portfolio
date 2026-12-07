@@ -155,7 +155,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
           timeline.map((item) => (
             <li class="grid grid-cols-[48px_1fr] items-center gap-x-5 gap-y-1 border-b border-rule py-7 md:grid-cols-[48px_1fr_1fr]">
               {item.icon.startsWith('img:') ? (
-                <img src={`/logos/${item.icon.slice(4)}`} alt="" class="h-10 w-10 object-contain grayscale" />
+                <img src={`/logos/${item.icon.slice(4)}`} alt="" class="h-10 w-10 object-contain" />
               ) : (
                 <span class="logo-mask block h-10 w-12 text-accent" style={`--logo:url(/logos/${item.icon.slice(5)})`} />
               )}
@@ -227,7 +227,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
     printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
     printBoardEdge(document.getElementById('board-edge') as HTMLCanvasElement, { cell: 6, square: 6 });
     document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece').forEach((c) => {
-      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#152c52' });
+      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#1b2029' });
     });
     document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
   }
