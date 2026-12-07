@@ -1,53 +1,89 @@
 ---
 // Static background that scrolls WITH the page (like one long canvas).
-// Flowing "silk ribbons" + soft glows are placed down the full page height,
-// in Team 254 blue (#0070ff) and Bellarmine blue (#14508f / #7aa6d6).
-// Everything is generated here at build time as SVG: no animation, no JS.
+// Flowing "silk ribbons" in several hues of blue, bright white strands,
+// white sparkles and soft multi-blue glows, placed down the full page height.
+// Generated at build time as SVG: no animation, no JS.
+// Light mode tones it down via the .bg-* classes in global.css.
 
 const W = 1440;
 const H = 700;
 const SPACING = 620; // vertical distance between ribbons (px)
 const COUNT = 12; // enough for long pages; extra ones are clipped on short pages
 
-const C254 = '#0070ff';
-const BCP = '#14508f';
-const BCP_LIGHT = '#7aa6d6';
+// Blue palette (Team 254 blue + Bellarmine blue + supporting hues)
+const B = {
+  t254: '#0070ff',
+  bcp: '#14508f',
+  bcpLight: '#7aa6d6',
+  sky: '#38bdf8',
+  cyan: '#5eead4',
+  royal: '#2563eb',
+  navy: '#1e3a8a',
+  periwinkle: '#818cf8',
+  ice: '#bfdbfe',
+};
 
 const variants = [
-  { amp: 0.17, freq: 1.2, phase: 0.0, lines: 36, spread: 0.18, from: C254, to: BCP_LIGHT, opacity: 0.62, flip: false },
-  { amp: 0.2, freq: 0.9, phase: 1.7, lines: 32, spread: 0.22, from: BCP_LIGHT, to: C254, opacity: 0.55, flip: true },
-  { amp: 0.14, freq: 1.5, phase: 3.1, lines: 30, spread: 0.16, from: C254, to: BCP_LIGHT, opacity: 0.5, flip: false },
+  { amp: 0.17, freq: 1.2, phase: 0.0, lines: 36, spread: 0.18, stops: [B.sky, B.t254, B.periwinkle], opacity: 0.62, flip: false },
+  { amp: 0.2, freq: 0.9, phase: 1.7, lines: 32, spread: 0.22, stops: [B.bcpLight, B.royal, B.cyan], opacity: 0.55, flip: true },
+  { amp: 0.14, freq: 1.5, phase: 3.1, lines: 30, spread: 0.16, stops: [B.periwinkle, B.t254, B.ice], opacity: 0.55, flip: false },
+  { amp: 0.18, freq: 1.1, phase: 4.4, lines: 34, spread: 0.2, stops: [B.cyan, B.bcpLight, B.t254], opacity: 0.5, flip: true },
 ];
 
-function ribbonPaths(v: (typeof variants)[number]) {
-  const paths: { d: string; o: number }[] = [];
-  for (let i = 0; i < v.lines; i++) {
-    const k = i / (v.lines - 1) - 0.5; // -0.5..0.5 across the ribbon
-    let d = '';
-    for (let x = 0; x <= W; x += 16) {
-      const u = x / W;
-      const y =
-        H / 2 +
-        Math.sin(u * Math.PI * 2 * v.freq + v.phase + k * 1.3) * v.amp * H +
-        Math.sin(u * Math.PI * v.freq - v.phase * 0.6) * v.amp * 0.6 * H +
-        k * v.spread * H * (0.55 + 0.45 * Math.sin(u * 5 + v.phase));
-      d += `${x === 0 ? 'M' : 'L'}${x} ${y.toFixed(1)}`;
-    }
-    paths.push({ d, o: 1 - Math.abs(k) * 1.5 });
-  }
-  return paths;
+function waveY(v: (typeof variants)[number], u: number, k: number) {
+  return (
+    H / 2 +
+    Math.sin(u * Math.PI * 2 * v.freq + v.phase + k * 1.3) * v.amp * H +
+    Math.sin(u * Math.PI * v.freq - v.phase * 0.6) * v.amp * 0.6 * H +
+    k * v.spread * H * (0.55 + 0.45 * Math.sin(u * 5 + v.phase))
+  );
+}
+
+function pathFor(v: (typeof variants)[number], k: number) {
+  let d = '';
+  for (let x = 0; x <= W; x += 16) d += `${x === 0 ? 'M' : 'L'}${x} ${waveY(v, x / W, k).toFixed(1)}`;
+  return d;
+}
+
+// Small seeded random so the layout is the same on every build
+function rng(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 }
 
 const ribbons = Array.from({ length: COUNT }, (_, n) => {
   const v = variants[n % variants.length];
-  return { top: 40 + n * SPACING, flip: v.flip, v, paths: ribbonPaths(v), id: `rg${n}` };
+  const lines = Array.from({ length: v.lines }, (_, i) => {
+    const k = i / (v.lines - 1) - 0.5;
+    return { d: pathFor(v, k), o: 1 - Math.abs(k) * 1.5 };
+  });
+  // a few bright white strands running through the ribbon
+  const strands = [-0.18, 0.02, 0.21].map((k, j) => ({ d: pathFor(v, k), o: [0.5, 0.85, 0.4][j] }));
+  // sparkles that sit along the ribbon
+  const r = rng(n * 97 + 13);
+  const sparkles = Array.from({ length: 9 }, () => {
+    const u = 0.12 + r() * 0.76;
+    const k = (r() - 0.5) * 0.9;
+    return { x: u * W, y: waveY(v, u, k), s: 0.8 + r() * 1.8, o: 0.35 + r() * 0.6 };
+  });
+  return { top: 40 + n * SPACING, flip: v.flip, v, lines, strands, sparkles, id: `rg${n}` };
 });
 
-// Soft glows, alternating sides, also spread down the page
+// Soft glows in several blues, alternating left / right / center
+const glowColors = [
+  'rgb(0 112 255 / 0.30)', // 254 blue
+  'rgb(30 100 175 / 0.40)', // Bellarmine blue
+  'rgb(56 189 248 / 0.18)', // sky
+  'rgb(129 140 248 / 0.20)', // periwinkle
+  'rgb(37 99 235 / 0.28)', // royal
+  'rgb(94 234 212 / 0.10)', // cyan
+];
 const glows = Array.from({ length: COUNT * 2 }, (_, n) => ({
   top: -250 + n * 420,
   side: ['left', 'right', 'center'][n % 3],
-  color: n % 2 === 0 ? 'rgb(0 112 255 / 0.30)' : 'rgb(30 100 175 / 0.42)',
+  color: glowColors[n % glowColors.length],
   size: n === 0 ? 1000 : 760,
 }));
 ---
@@ -56,7 +92,7 @@ const glows = Array.from({ length: COUNT * 2 }, (_, n) => ({
   {
     glows.map((g) => (
       <div
-        class="absolute rounded-full"
+        class="bg-glow absolute rounded-full"
         style={`top:${g.top}px;${g.side === 'left' ? 'left:-12%' : g.side === 'right' ? 'right:-12%' : 'left:30%'};width:${g.size}px;height:${g.size}px;background:radial-gradient(circle, ${g.color}, transparent 65%);filter:blur(60px);`}
       />
     ))
@@ -73,15 +109,32 @@ const glows = Array.from({ length: COUNT * 2 }, (_, n) => ({
       >
         <defs>
           <linearGradient id={r.id} x1="0" y1="0" x2={W} y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color={r.v.from} stop-opacity="0" />
-            <stop offset="0.25" stop-color={r.v.from} />
-            <stop offset="0.75" stop-color={r.v.to} />
-            <stop offset="1" stop-color={r.v.to} stop-opacity="0" />
+            <stop offset="0" stop-color={r.v.stops[0]} stop-opacity="0" />
+            <stop offset="0.2" stop-color={r.v.stops[0]} />
+            <stop offset="0.5" stop-color={r.v.stops[1]} />
+            <stop offset="0.8" stop-color={r.v.stops[2]} />
+            <stop offset="1" stop-color={r.v.stops[2]} stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${r.id}w`} x1="0" y1="0" x2={W} y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0.05" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0.35" stop-color="#fff" />
+            <stop offset="0.6" stop-color="#fff" stop-opacity="0.6" />
+            <stop offset="0.9" stop-color="#fff" stop-opacity="0" />
           </linearGradient>
         </defs>
-        <g stroke={`url(#${r.id})`} stroke-width="1.3" opacity={r.v.opacity} vector-effect="non-scaling-stroke">
-          {r.paths.map((p) => (
+        <g class="bg-ribbon" stroke={`url(#${r.id})`} stroke-width="1.3" opacity={r.v.opacity}>
+          {r.lines.map((p) => (
             <path d={p.d} stroke-opacity={p.o.toFixed(2)} vector-effect="non-scaling-stroke" />
+          ))}
+        </g>
+        <g class="bg-strand" stroke={`url(#${r.id}w)`} stroke-width="1.4">
+          {r.strands.map((p) => (
+            <path d={p.d} stroke-opacity={p.o} vector-effect="non-scaling-stroke" />
+          ))}
+        </g>
+        <g class="bg-sparkle" fill="#fff">
+          {r.sparkles.map((p) => (
+            <ellipse cx={p.x} cy={p.y} rx={p.s} ry={p.s} opacity={p.o} />
           ))}
         </g>
       </svg>

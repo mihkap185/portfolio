@@ -27,7 +27,13 @@ const nav = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Dark is the default; light only if the visitor chose it before
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{pageTitle}</title>
@@ -58,6 +64,7 @@ const nav = [
           />
           <span class="hidden font-semibold tracking-tight sm:block">{profile.name}</span>
         </a>
+        <div class="flex items-center gap-2">
         <ul class="flex items-center gap-1 rounded-xl border border-border bg-surface/60 p-1 text-sm backdrop-blur">
           {
             nav.map((item) => (
@@ -77,6 +84,17 @@ const nav = [
             ))
           }
         </ul>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch between light and dark mode"
+          title="Switch between light and dark mode"
+          class="grid h-[38px] w-[38px] place-items-center rounded-xl border border-border bg-surface/60 text-muted backdrop-blur transition hover:border-accent/60 hover:text-text"
+        >
+          <Icon name="sun" class="theme-icon-sun h-[18px] w-[18px]" />
+          <Icon name="moon" class="theme-icon-moon h-[18px] w-[18px]" />
+        </button>
+        </div>
       </nav>
     </header>
 
@@ -109,6 +127,22 @@ const nav = [
     </footer>
 
     <script>
+      // Light / dark toggle (saved per visitor; dark is the default)
+      const root = document.documentElement;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const syncMeta = () =>
+        themeMeta?.setAttribute('content', root.dataset.theme === 'light' ? '#ffffff' : '#000000');
+      syncMeta();
+      document.getElementById('theme-toggle')!.addEventListener('click', () => {
+        const light = root.dataset.theme !== 'light';
+        if (light) root.dataset.theme = 'light';
+        else delete root.dataset.theme;
+        try {
+          localStorage.setItem('theme', light ? 'light' : 'dark');
+        } catch {}
+        syncMeta();
+      });
+
       // Header gets a background once you scroll
       const header = document.getElementById('site-header')!;
       const onScroll = () => {
