@@ -5,7 +5,7 @@ tech: [React, TypeScript, Tailwind, Vite, Cloudflare Pages]
 date: 2026-12-07
 image: ../../assets/projects/next-period.png
 github: https://github.com/mihkap185/next-period
-# demo: https://next-period.pages.dev   # add once the Pages project is connected
+demo: https://next-period.pages.dev
 featured: true
 ---
 
