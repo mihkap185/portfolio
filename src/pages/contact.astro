@@ -80,19 +80,16 @@ const field =
   </section>
 </Layout>
 
-<style is:global>
-  .logo-mask {
-    background-color: currentColor;
-    -webkit-mask: var(--logo) center / contain no-repeat;
-    mask: var(--logo) center / contain no-repeat;
-  }
-</style>
 
 <script>
   import { printObject } from '../scripts/objects.js';
-  document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => {
-    if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: 4, accent: '#e6e9ee' });
-  });
+  import { lazyPictures } from '../scripts/pictures.js';
+  // Pictures never block the form: each one is drawn on its own, failures are skipped.
+  lazyPictures(
+    [...document.querySelectorAll<HTMLCanvasElement>('canvas.obj')].map((c) => ({
+      el: c, cell: 4, draw: () => printObject(c, c.dataset.obj!, { cell: 4, accent: '#e6e9ee' }),
+    })),
+  );
 
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const status = document.getElementById('form-status') as HTMLParagraphElement;

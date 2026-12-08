@@ -81,13 +81,11 @@ const projects = (await getCollection('projects')).sort(
 
 <script>
   import { printObject } from '../scripts/objects.js';
-  const draw = () =>
-    document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => {
-      if (c.offsetParent) printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 });
-    });
-  draw();
-  let lastW = window.innerWidth;
-  window.addEventListener('resize', () => {
-    if (window.innerWidth !== lastW) { lastW = window.innerWidth; draw(); }
-  });
+  import { lazyPictures } from '../scripts/pictures.js';
+  lazyPictures(
+    [...document.querySelectorAll<HTMLCanvasElement>('canvas.obj')].map((c) => {
+      const cell = c.clientHeight < 200 ? 3 : 5;
+      return { el: c, cell, draw: () => printObject(c, c.dataset.obj!, { cell }) };
+    }),
+  );
 </script>

@@ -163,6 +163,7 @@ export function printMark(canvas, { cell = 8, height } = {}) {
 // Print a logo image (transparent PNG/SVG) as squares.
 export function printLogo(canvas, src, { cell = 4, height, colour = '#e6e9ee' } = {}) {
   const img = new Image();
+  img.decoding = 'async';
   img.onload = () => {
     const H = height || canvas.clientHeight;
     const { g, W } = fit(canvas, H);
@@ -171,14 +172,18 @@ export function printLogo(canvas, src, { cell = 4, height, colour = '#e6e9ee' } 
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const p = c.getContext('2d', { willReadFrequently: true });
-    const scale = Math.min((w * 0.9) / img.width, (h * 0.9) / img.height);
-    const iw = img.width * scale, ih = img.height * scale;
+    // SVGs without width/height report 0 (Firefox) or 150 (Safari); fall back to a square.
+    const iw0 = img.naturalWidth || img.width || 512, ih0 = img.naturalHeight || img.height || 512;
+    const scale = Math.min((w * 0.9) / iw0, (h * 0.9) / ih0);
+    const iw = iw0 * scale, ih = ih0 * scale;
     p.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
     const data = p.getImageData(0, 0, w, h).data;
     const a = new Float32Array(w * h);
     for (let i = 0; i < w * h; i++) a[i] = 1 - data[i * 4 + 3] / 255; // ink where the logo is opaque
     matrix(g, a, w, h, cell, colour);
+    canvas.dispatchEvent(new Event('np:drawn'));
   };
+  img.onerror = () => canvas.dispatchEvent(new Event('np:drawn'));
   img.src = src;
 }
 

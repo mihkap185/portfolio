@@ -51,7 +51,7 @@ const nav = [
           <a href="/" class="flex items-center gap-2.5 font-medium">
             <Image src={photo} alt="" width={64} loading="eager" class="h-7 w-7 rounded-full object-cover object-top" />
             {profile.name}
-            <span class="ml-1 flex items-center gap-1.5 text-[13px] font-normal text-page-muted"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
+            <span class="ml-1 flex items-center gap-1.5 text-[13px] font-normal text-page-muted"><span class="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Online</span>
           </a>
           <ul class="hidden items-center gap-7 md:flex">
             {
@@ -146,7 +146,7 @@ const nav = [
           if (time && !onScreen.has(c)) return;
           // a faint highlight drifts across the squares, one pass every ~14 s
           const t = still ? null : (((time / 14000) + i * 0.37) % 1.4) - 0.2;
-          printBoardEdge(c, { cell: 6, square: 6, dir: (c.dataset.dir as 'up' | 'down') || 'down', t });
+          try { printBoardEdge(c, { cell: 6, square: 6, dir: (c.dataset.dir as 'up' | 'down') || 'down', t }); } catch { /* decorative */ }
         });
       drawEdges();
       if (!still) {

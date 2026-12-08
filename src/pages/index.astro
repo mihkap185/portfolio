@@ -21,11 +21,12 @@ const coding = interests.find((i) => i.name === 'Coding')!;
 <Layout>
   <!-- ================= First screen: the picture ================= -->
   <section class="relative overflow-hidden bg-ink text-ink-text">
+    <div class="hero-poster absolute inset-0" aria-hidden="true"></div>
     <canvas
       id="hero"
       role="img"
       aria-label="A chessboard at night. Two rows of pawns and rooks run into the dark, and a single white knight stands on the one lit square."
-      class="block h-[560px] w-full bg-ink md:h-[min(680px,calc(100vh-60px))] md:min-h-[600px]"
+      class="relative block h-[560px] w-full md:h-[min(680px,calc(100vh-60px))] md:min-h-[600px]"
     ></canvas>
 
     <div class="pointer-events-none absolute inset-0">
@@ -33,19 +34,19 @@ const coding = interests.find((i) => i.name === 'Coding')!;
         <!-- Headline, low on the left -->
         <div class="pointer-events-auto absolute bottom-16 left-5 right-5 md:bottom-[72px] md:left-20 md:right-auto md:w-[720px]">
           <h1 class="text-[36px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">
-            <span class="md:whitespace-nowrap">{profile.name}</span><br /><span class="text-ink-muted md:whitespace-nowrap">Robot software at FRC Team 254.</span>
+            <span class="hero-in block md:whitespace-nowrap" style="--d:120ms">{profile.name}</span><span class="hero-in block text-ink-muted md:whitespace-nowrap" style="--d:260ms">Robot software at FRC Team 254.</span>
           </h1>
-          <div class="mt-8 flex items-center gap-6">
+          <div class="hero-in mt-8 flex items-center gap-6" style="--d:420ms">
             <a href="/projects" class="pill pill-light">View projects</a>
             <a href="#about" class="hidden items-center gap-3 text-[14px] text-ink-muted hover:text-ink-text sm:flex">
-              <span class="h-6 w-px bg-ink-muted/60"></span>Scroll to discover
+              <span class="scroll-cue h-6 w-px bg-ink-muted/40"></span>Scroll to discover
             </a>
           </div>
         </div>
 
         <!-- Two tiles, bottom right -->
         <div class="pointer-events-auto absolute bottom-[72px] right-20 hidden w-[400px] flex-col gap-4 lg:flex">
-          <a href="#experience" class="tile group relative flex h-[154px]">
+          <a href="#experience" class="tile hero-in hero-in-side group relative flex h-[154px]" style="--d:560ms">
             <canvas class="obj h-[154px] w-[190px] shrink-0" data-obj="robot" role="img" aria-label="An FRC swerve-drive robot with blue bumpers, drawn in small squares."></canvas>
             <div class="flex flex-col justify-end p-5 pl-2">
               <p class="label">FRC Team 254</p>
@@ -53,7 +54,7 @@ const coding = interests.find((i) => i.name === 'Coding')!;
             </div>
             <span class="circle-arrow absolute right-4 top-4"><Icon name="arrowUpRight" class="h-3.5 w-3.5" /></span>
           </a>
-          <a href="#skills" class="tile group relative flex h-[154px]">
+          <a href="#skills" class="tile hero-in hero-in-side group relative flex h-[154px]" style="--d:680ms">
             <canvas class="obj h-[154px] w-[190px] shrink-0" data-obj="car" role="img" aria-label="A self-driving test car with a blue lidar sensor on the roof, drawn in small squares."></canvas>
             <div class="flex flex-col justify-end p-5 pl-2">
               <p class="label">Simulation</p>
@@ -212,56 +213,58 @@ const coding = interests.find((i) => i.name === 'Coding')!;
   </section>
 </Layout>
 
-<style is:global>
-  .logo-mask {
-    background-color: currentColor;
-    -webkit-mask: var(--logo) center / contain no-repeat;
-    mask: var(--logo) center / contain no-repeat;
-  }
-</style>
 
 <script>
   import { startHero } from '../scripts/hero.js';
   import { printObject, printMark, printLogo } from '../scripts/objects.js';
+  import { lazyPictures } from '../scripts/pictures.js';
 
-  const hero = document.getElementById('hero') as HTMLCanvasElement;
-  if (!startHero(hero)) hero.style.background = '#000';
-
-  // Background chess pieces turn a few degrees back and forth, very slowly.
-  const pieces = [...document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece')];
-  const visiblePieces = new Set<Element>();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function drawPieces(time: number) {
-    pieces.forEach((c, i) => {
-      if (!c.offsetParent || (time && !visiblePieces.has(c))) return;
-      const angle = reduce ? 0 : 0.22 * Math.sin(time / 1000 * 0.35 + i * 1.7);
-      printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#1b2029', angle });
-    });
-  }
-  if (!reduce) {
-    const pio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visiblePieces.add(e.target) : visiblePieces.delete(e.target))));
+  const phone = matchMedia('(max-width: 899px)').matches;
+
+  // ---- Square-printed pictures: drawn as they come into view, never blocked by the 3D hero ----
+  const pics: { el: HTMLCanvasElement; draw: () => void; cell?: number; delay?: number; async?: boolean; animate?: boolean }[] = [];
+  document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c, i) => {
+    const cell = c.clientHeight < 200 ? 3 : 5;
+    pics.push({ el: c, cell, delay: (i % 3) * 120, draw: () => printObject(c, c.dataset.obj!, { cell }) });
+  });
+  const mark = document.getElementById('mark') as HTMLCanvasElement | null;
+  if (mark) pics.push({ el: mark, cell: 9, draw: () => printMark(mark, { cell: 9 }) });
+  document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c, i) => {
+    pics.push({ el: c, cell: 4, async: true, delay: i * 110, draw: () => printLogo(c, c.dataset.src!, { cell: 4 }) });
+  });
+  const pieces = [...document.querySelectorAll<HTMLCanvasElement>('canvas.decor-piece')];
+  const drawPiece = (c: HTMLCanvasElement, angle = 0) => printObject(c, c.dataset.obj!, { cell: 6, ink: '#1b2029', accent: '#1b2029', angle });
+  pieces.forEach((c) => pics.push({ el: c, animate: false, draw: () => drawPiece(c) }));
+  // wait for the fonts so the MK mark uses Inter Tight
+  document.fonts.ready.then(() => lazyPictures(pics));
+
+  // Background chess pieces turn a few degrees back and forth (desktop only; too costly on phones).
+  if (!reduce && !phone) {
+    const visible = new Set<Element>();
+    const pio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))));
     pieces.forEach((c) => pio.observe(c));
-    let lastP = 0;
-    const tickP = (now: number) => {
-      if (now - lastP > 500 && !document.hidden && visiblePieces.size) { lastP = now; drawPieces(now); }
-      requestAnimationFrame(tickP);
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last > 500 && !document.hidden && visible.size) {
+        last = now;
+        pieces.forEach((c, i) => {
+          if (!visible.has(c) || !c.offsetParent) return;
+          try { drawPiece(c, 0.22 * Math.sin((now / 1000) * 0.35 + i * 1.7)); } catch { /* skip */ }
+        });
+      }
+      requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tickP);
+    setTimeout(() => requestAnimationFrame(tick), 2500);
   }
 
-  function drawAll() {
-    document.querySelectorAll<HTMLCanvasElement>('canvas.obj').forEach((c) => printObject(c, c.dataset.obj!, { cell: c.clientHeight < 200 ? 3 : 5 }));
-    printMark(document.getElementById('mark') as HTMLCanvasElement, { cell: 9 });
-    drawPieces(0);
-    document.querySelectorAll<HTMLCanvasElement>('canvas.logo-print').forEach((c) => printLogo(c, c.dataset.src!, { cell: 4 }));
-  }
-  // wait for the fonts so the MK mark uses Inter Tight
-  document.fonts.ready.then(drawAll);
-  let lastW = window.innerWidth, timer = 0;
-  window.addEventListener('resize', () => {
-    if (window.innerWidth === lastW) return;
-    lastW = window.innerWidth;
-    clearTimeout(timer);
-    timer = window.setTimeout(drawAll, 200);
-  });
+  // ---- The 3D hero: starts after the page has painted. The still picture behind it stays if 3D can't run. ----
+  const hero = document.getElementById('hero') as HTMLCanvasElement;
+  const keepStill = () => hero.classList.add('hero-off');
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      const view = startHero(hero, { onLost: keepStill });
+      if (!view) keepStill();
+    }, 60),
+  );
 </script>

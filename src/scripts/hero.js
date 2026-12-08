@@ -50,13 +50,15 @@ float map(vec3 p){
   return min(row, kn);
 }`;
 
-export function startHero(canvas) {
+export function startHero(canvas, events = {}) {
   const phone = window.innerWidth < 700;
   return stage(canvas, {
+    ...events,
+    parallax: phone ? 0 : 0.9,
     look: 'matte', dark: true, still: false, fps: 24,
     page: '#000000', dark1: '#000000', light: '#f4f4f1', fog: 0.0022, grain: 0.05,
     eye: phone ? [0.2, 2.4, 7.2] : [0.4, 4.2, 6.8], at: phone ? [0, 0.3, -7] : [0, -2.0, -7],
     zoom: phone ? 1.3 : 1.7, sun: [0.35, 1, 0.45],
-    pool: [0, -7.5], poolk: 0.022, quality: 0.8, map: MAP,
+    pool: [0, -7.5], poolk: 0.022, quality: phone ? 0.6 : 0.8, map: MAP,
   });
 }

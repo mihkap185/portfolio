@@ -116,7 +116,13 @@ vec3 shade(vec3 ro, vec3 rd, vec2 px){
 };
 
 function stage(canvas, o = {}) {
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+  // Never let the picture take the page down: any failure returns null and the caller shows a still.
+  try { return startStage(canvas, o); } catch (e) { console.warn('3D view unavailable:', e && e.message); return null; }
+}
+
+function startStage(canvas, o) {
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true })
+    || canvas.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) return null;
   const look = o.look || 'matte';
   const num = (v, d) => { v = v ?? d; return Number.isInteger(v) ? v + '.' : String(v); };
@@ -140,7 +146,9 @@ void main(){
   const prog = gl.createProgram();
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
   gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
-  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || 'link failed');
+  gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -150,17 +158,42 @@ void main(){
   gl.uniform3fv(U('SKY'), hex(o.sky, '#3f7fc4'));
   gl.uniform3fv(U('EYE'), o.eye || [3, 2.2, 6]); gl.uniform3fv(U('AT'), o.at || [0, 0.8, 0]); gl.uniform3fv(U('SUN'), o.light3 || o.sun || [-0.6, 0.9, 0.5]);
   gl.uniform1f(U('ZOOM'), o.zoom || 2);
-  const quality = o.quality || 0.8, still = o.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let raf = 0, visible = true, t0 = performance.now();
+  let quality = o.quality || 0.8, still = o.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0, visible = true, t0 = performance.now(), dead = false;
+  // Camera drift toward the pointer (desktop only), eased so it glides.
+  const eye0 = o.eye || [3, 2.2, 6], drift = [0, 0], aim = [0, 0];
+  if (o.parallax && matchMedia('(pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => { aim[0] = e.clientX / innerWidth * 2 - 1; aim[1] = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  }
+  // Slow device check: if frames come too slowly, lower the resolution once, then fall back to a still frame.
+  const gaps = []; let lastNow = 0, downgraded = false;
+  function govern(now) {
+    if (lastNow) gaps.push(now - lastNow); lastNow = now;
+    if (gaps.length < 24) return;
+    const sorted = [...gaps].sort((a, b) => a - b), median = sorted[gaps.length >> 1]; gaps.length = 0;
+    if (median > 90) {
+      if (!downgraded) { downgraded = true; quality *= 0.6; }
+      else { still = true; o.onSlow && o.onSlow(); }
+    }
+  }
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; cancelAnimationFrame(raf); o.onLost && o.onLost(); });
   function size() { const s = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
     const w = Math.max(2, Math.round(canvas.clientWidth * s)), h = Math.max(2, Math.round(canvas.clientHeight * s));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } gl.viewport(0, 0, w, h); gl.uniform2f(U('R'), w, h); }
   let lastDraw = 0; const minGap = o.fps ? 1000 / o.fps : 0;
   function frame(now = performance.now()) {
     if (!still && minGap && now - lastDraw < minGap) { if (visible) raf = requestAnimationFrame(frame); return; }
+    if (dead) return;
     lastDraw = now;
+    if (!still) govern(now);
     size(); gl.uniform1f(U('T'), still ? (o.time || 0) : (performance.now() - t0) / 1000 + (o.time || 0));
-    gl.drawArrays(gl.TRIANGLES, 0, 3); if (!still && visible) raf = requestAnimationFrame(frame); }
+    if (o.parallax) {
+      drift[0] += (aim[0] - drift[0]) * 0.06; drift[1] += (aim[1] - drift[1]) * 0.06;
+      gl.uniform3fv(U('EYE'), [eye0[0] + drift[0] * o.parallax, eye0[1] - drift[1] * o.parallax * 0.4, eye0[2]]);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!canvas.dataset.live) { canvas.dataset.live = '1'; o.onReady && o.onReady(); }
+    if (!still && visible) raf = requestAnimationFrame(frame); }
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; cancelAnimationFrame(raf); if (visible) frame(); });
   io.observe(canvas); addEventListener('resize', () => { if (still) frame(); });
   frame();
