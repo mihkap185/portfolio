@@ -44,19 +44,23 @@ const projects = (await getCollection('projects')).sort(
             {projects.map(({ data }) => (
               <li class="tile flex flex-col">
                 {data.image ? (
-                  <Image src={data.image} alt={data.title} width={800} class="aspect-[4/3] w-full object-cover grayscale-[.2]" />
+                  <Image src={data.image} alt={data.title} width={800} class="tile-img aspect-[4/3] w-full object-cover grayscale-[.2]" />
                 ) : (
                   <canvas class="obj h-[220px] w-full" data-obj="laptop" role="img" aria-label="An open laptop drawn in small squares." />
                 )}
                 <div class="flex flex-1 flex-col p-5">
                   <div class="flex items-baseline justify-between gap-3">
-                    <h2 class="text-[21px]">{data.title}</h2>
+                    <h2 class="text-[21px]">
+                      {data.demo || data.github ? (
+                        <a href={data.demo ?? data.github} target="_blank" rel="noopener" class="card-link">{data.title}</a>
+                      ) : data.title}
+                    </h2>
                     <span class="mono text-ink-muted">{data.date.getFullYear()}</span>
                   </div>
                   <p class="mt-2 flex-1 text-[15px] leading-snug text-ink-muted">{data.description}</p>
                   {data.tech.length > 0 && <p class="mono mt-4 text-ink-muted">{data.tech.join(' · ')}</p>}
                   {(data.demo || data.github) && (
-                    <div class="mt-5 flex gap-5 border-t border-[#22262e] pt-4 text-[14px]">
+                    <div class="relative z-[3] mt-5 flex gap-5 border-t border-[#22262e] pt-4 text-[14px]">
                       {data.demo && (
                         <a href={data.demo} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-accent hover:underline">
                           Live demo <Icon name="arrowUpRight" class="h-3.5 w-3.5" />

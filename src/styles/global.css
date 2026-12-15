@@ -153,6 +153,12 @@ html.js .rv.in { opacity: 1; transform: none; }
 .tile:hover::before, .tile:focus-visible::before { transform: scaleX(1); }
 .tile canvas { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .tile:hover canvas { transform: scale(1.045); }
+/* A project card is one link: the title's link stretches over the whole card (Code stays its own link). */
+.card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.card-link:focus-visible { outline: none; }
+.tile:has(.card-link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.tile-img { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s; }
+.tile:has(.card-link):hover .tile-img { transform: scale(1.03); filter: grayscale(0); }
 .circle-arrow svg { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 a:hover > .circle-arrow svg { transform: rotate(45deg); }
 
@@ -171,6 +177,6 @@ html.js main ol > li.in::after { animation: scan 1.6s cubic-bezier(0.3, 0.6, 0.2
 
 @media (prefers-reduced-motion: reduce) {
   .hero-in, .live-dot::after, .scroll-cue::after, main ol > li::after { animation: none !important; }
-  .tile::before, .tile canvas, .circle-arrow svg, .pill svg, #hero { transition: none !important; }
+  .tile::before, .tile canvas, .tile-img, .circle-arrow svg, .pill svg, #hero { transition: none !important; }
   .tile:hover canvas { transform: none; }
 }
