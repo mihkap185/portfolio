@@ -1,6 +1,6 @@
 ---
 title: Tesseract
-description: A UCI chess engine rated about 3200, with a neural-network evaluation trained only on its own self-play. Play it in your browser at ten levels, or download it for Windows and Linux. AI-built (written with Claude).
+description: A UCI chess engine of about 3400 strength (our own testing), with a neural-network evaluation trained only on its own self-play. Play it in your browser at ten levels, or download it for Windows, Mac and Linux. AI-built (written with Claude).
 tech: [C++, NNUE, WebAssembly]
 date: 2026-12-14
 image: ../../assets/projects/tesseract.png
