@@ -16,22 +16,22 @@ export const profile = {
 };
 
 export const highlights = [
-  { icon: 'logo:254.png', label: 'Robotics', value: 'FRC Team 254' },
-  { icon: 'img:bcp.png', label: 'School', value: 'Bellarmine College Prep' },
-  { icon: 'logo:java', label: 'Languages', value: 'Java · Python' },
+  { icon: 'bot', label: 'Robotics', value: 'FRC Team 254' },
+  { icon: 'cap', label: 'School', value: 'Bellarmine College Prep' },
+  { icon: 'code', label: 'Languages', value: 'Java · Python' },
   { icon: 'logo:lichess', label: 'Chess', value: 'Lichess' },
 ];
 
 // Experience & education timeline (newest first)
 export const timeline = [
   {
-    icon: 'logo:254.png',
+    icon: 'bot',
     title: 'Software',
     org: 'FRC Team 254',
     description: 'Member of the software team.',
   },
   {
-    icon: 'img:bcp.png',
+    icon: 'cap',
     title: 'Student',
     org: 'Bellarmine College Preparatory',
     description: 'High school student.',
@@ -39,8 +39,8 @@ export const timeline = [
 ];
 
 export const skills = [
-  { icon: 'logo:java', name: 'Java', category: 'Language', note: 'Primary language for robot code' },
-  { icon: 'logo:python', name: 'Python', category: 'Language', note: 'Scripting, tools and simulation' },
+  { icon: 'code', name: 'Java', category: 'Language', note: 'Primary language for robot code' },
+  { icon: 'terminal', name: 'Python', category: 'Language', note: 'Scripting, tools and simulation' },
   { icon: 'logo:wpilib', name: 'WPILib', category: 'Robotics', note: 'FRC robot programming framework' },
   { icon: 'logo:git', name: 'Git', category: 'Tools', note: 'Version control and collaboration' },
   { icon: 'logo:carla.png', name: 'CARLA', category: 'Simulation', note: 'Open-source autonomous driving simulator' },

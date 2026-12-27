@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BoardEdge from '../components/BoardEdge.astro';
+
+const h2 = 'mt-10 text-[21px]';
+const p = 'mt-3 text-[16px] leading-relaxed text-page-muted';
+const a = 'text-page-text underline underline-offset-2 hover:text-accent';
+---
+
+<Layout title="Privacy" description="What this website collects, and what it doesn't.">
+  <section class="bg-ink text-ink-text">
+    <div class="wrap pb-10 pt-16">
+      <h1 class="text-[40px] font-normal leading-[1.14] tracking-[-0.016em] md:text-[52px]">Privacy</h1>
+      <p class="mt-4 max-w-xl text-[17px] text-ink-muted">This is a personal website. It has no accounts, ads, analytics or tracking cookies, and nothing is sold.</p>
+    </div>
+  </section>
+  <BoardEdge />
+
+  <section class="py-14">
+    <div class="wrap">
+      <div class="max-w-[720px]">
+        <p class="text-[13px] text-page-muted">Last updated December 27, 2026</p>
+
+        <h2 class={h2}>If you send me a message</h2>
+        <p class={p}>The contact form collects your name, email address and message. I use them only to read and answer your message. The form is handled by <a class={a} href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms</a>, which processes it and sends it to my email. To have your message deleted from my email, ask through the same form.</p>
+
+        <h2 class={h2}>If you just visit</h2>
+        <p class={p}><a class={a} href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare</a> hosts this site and <a class={a} href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Fonts</a> delivers its fonts, so both receive your IP address and basic browser details. I don't use them to identify or track you.</p>
+
+        <h2 class={h2}>Children</h2>
+        <p class={p}>This site isn't aimed at children under 13. If you're under 13, please don't use the contact form.</p>
+
+        <h2 class={h2}>Names and logos</h2>
+        <p class={p}>Names and logos belong to their owners and only show what I use or take part in. They don't mean anyone endorses this site. The Git logo is by <a class={a} href="https://git-scm.com/community/logos" target="_blank" rel="noopener">Jason Long</a>, used under <a class={a} href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, redrawn here in small squares.</p>
+
+        <h2 class={h2}>Questions</h2>
+        <p class={p}>Use the <a class={a} href="/contact">contact form</a>. If this page changes, the date at the top changes too.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

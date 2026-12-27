@@ -101,7 +101,7 @@ const nav = [
       <div class="border-t border-[#1b1f27]">
         <div class="wrap flex h-14 items-center justify-between text-[13px] text-ink-muted">
           <span>© {new Date().getFullYear()} {profile.name}</span>
-          <span>{profile.role}</span>
+          <span class="flex gap-6"><a href="/privacy" class="hover:text-ink-text">Privacy</a><span class="hidden sm:inline">{profile.role}</span></span>
         </div>
       </div>
     </footer>
